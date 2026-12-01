@@ -86,13 +86,13 @@ export default function NotificationsWidget() {
 
         // Los mensajes nuevos ya tienen su propio aviso (ver abajo).
         if (newNotif.type !== 'new_message') toast.custom(() => (
-          <div className="flex items-start gap-3 bg-white p-4 rounded-2xl shadow-xl border border-slate-100 animate-in slide-in-from-top-2">
-            <div className={`p-2 rounded-full mt-0.5 ${notifTone(newNotif.type)}`}>
+          <div className={`flex items-start gap-3 p-4 rounded-2xl shadow-2xl ring-1 ring-black/10 text-white animate-in slide-in-from-top-2 max-w-sm w-full ${toastTone(newNotif.type)}`}>
+            <div className="p-2 rounded-full mt-0.5 bg-white/20 text-white shrink-0">
               <NotifIcon type={newNotif.type} size={16} />
             </div>
-            <div>
-              <p className="text-sm font-bold text-slate-900">{newNotif.title}</p>
-              <p className="text-xs text-slate-500 mt-0.5">{newNotif.message}</p>
+            <div className="min-w-0">
+              <p className="text-sm font-bold">{newNotif.title}</p>
+              <p className="text-xs text-white/90 mt-0.5 line-clamp-2">{newNotif.message}</p>
             </div>
           </div>
         ), { duration: 4000 })
@@ -140,14 +140,14 @@ export default function NotificationsWidget() {
           <button
             type="button"
             onClick={() => { toast.dismiss(t.id); router.push(destino) }}
-            className="flex items-start gap-3 bg-white p-4 rounded-2xl shadow-xl border border-slate-100 animate-in slide-in-from-top-2 text-left max-w-sm w-full hover:bg-slate-50"
+            className="flex items-start gap-3 bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-2xl shadow-2xl ring-1 ring-black/10 animate-in slide-in-from-top-2 text-left max-w-sm w-full transition-colors"
           >
-            <div className="p-2 rounded-full mt-0.5 bg-emerald-100 text-emerald-600 shrink-0">
+            <div className="p-2 rounded-full mt-0.5 bg-white/20 text-white shrink-0">
               <MessageSquare size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-slate-900 truncate">{nombre}</p>
-              <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">{texto}</p>
+              <p className="text-sm font-bold truncate">{nombre}</p>
+              <p className="text-xs text-white/90 mt-0.5 line-clamp-2">{texto}</p>
             </div>
           </button>
         ), { duration: 6000, id: `msg-${msg.patient_id}` })
@@ -285,6 +285,14 @@ function notifTone(type: string): string {
   if (type === 'usage_100') return 'bg-red-100 text-red-600'
   if (type === 'usage_80') return 'bg-amber-100 text-amber-600'
   return 'bg-blue-100 text-blue-600'
+}
+
+// Fondo sólido para los toasts: sobre el dashboard blanco uno blanco no se ve.
+function toastTone(type: string): string {
+  if (type === 'human_request') return 'bg-rose-600'
+  if (type === 'usage_100') return 'bg-red-600'
+  if (type === 'usage_80') return 'bg-amber-500'
+  return 'bg-blue-600'
 }
 
 function NotifIcon({ type, size }: { type: string; size: number }) {

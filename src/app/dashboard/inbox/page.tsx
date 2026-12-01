@@ -1190,16 +1190,14 @@ export default function InboxPage() {
               <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2 z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs">
                 <span className="flex items-center gap-2 font-bold text-emerald-800">
                   <UserCog size={14} className="shrink-0" />
-                  {selectedContact.ai_paused_by === 'human'
-                    ? 'El bot está pausado: estás atendiendo a este cliente.'
-                    : 'El cliente pidió hablar con una persona. Estás atendiendo tú; el bot está en pausa.'}
+                  Bot pausado; Estás atendiendo la conversación.
                 </span>
                 {horasRetorno !== null && !confirmandoFin && (
                   <span className="flex items-center gap-1 text-emerald-700" title={`Si nadie del equipo escribe en ${HORAS_RETORNO_BOT} h, el bot vuelve a atender solo.`}>
                     <Clock size={12} className="shrink-0" />
                     {horasRetorno > 0
-                      ? `Sin respuesta del equipo, el bot vuelve solo en ${horasRetorno} h.`
-                      : 'Sin respuesta del equipo, el bot vuelve en unos minutos.'}
+                      ? `El bot vuelve solo en ${horasRetorno} h`
+                      : 'El bot vuelve solo en unos minutos'}
                   </span>
                 )}
                 {confirmandoFin ? (
