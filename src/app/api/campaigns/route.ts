@@ -143,6 +143,7 @@ export async function POST(request: Request) {
       throw campaignError || new Error('No se pudo crear la campaña')
     }
 
+    const externalIds = new Map(contacts.map(c => [c.id, c.external_id]))
     const recipients = contacts.map(c => ({
       campaign_id: campaign.id,
       company_id: companyId,
@@ -196,7 +197,8 @@ export async function POST(request: Request) {
       const texto = renderTemplateText(template, params)
       await admin.from('messages').insert(sent.map(r => ({
         company_id: companyId,
-        patient_id: r.contact_id,
+        // La bandeja agrupa los mensajes por external_id, no por contacts.id
+        patient_id: externalIds.get(r.contact_id) ?? r.contact_id,
         content: texto,
         sender: 'admin',
         message_type: 'text',
