@@ -159,8 +159,8 @@ describe('loadAudience', () => {
     }))
     const list = await loadAudience(admin, 'c1', {})
     expect(list).toEqual([
-      { id: 'a', phone: '52999111', name: 'Ana' },
-      { id: 'd', phone: '52999222', name: null },
+      { id: 'a', external_id: '+52 999 111', phone: '52999111', name: 'Ana' },
+      { id: 'd', external_id: '52999222', phone: '52999222', name: null },
     ])
     const q = queries[0]
     expect(arg(q, 'or')).toEqual(['opted_out.is.null,opted_out.eq.false'])
@@ -179,7 +179,7 @@ describe('loadAudience', () => {
       if (q.table === 'contact_tags') return { data: [{ contact_id: 'b' }], error: null }
       return { data: [contact('a', '1'), contact('b', '2')], error: null }
     })
-    expect(await loadAudience(admin, 'c1', { tag_ids: ['t1', 'ajena'] })).toEqual([{ id: 'b', phone: '2', name: null }])
+    expect(await loadAudience(admin, 'c1', { tag_ids: ['t1', 'ajena'] })).toEqual([{ id: 'b', external_id: '2', phone: '2', name: null }])
   })
 
   it('regresa vacío si las etiquetas no tienen contactos', async () => {

@@ -27,6 +27,8 @@ export interface MetaTemplate {
 export interface CampaignTemplate {
   name: string
   language: string
+  /** Categoría de Meta: MARKETING o UTILITY. */
+  category: string
   named: boolean
   headerFormat: TemplateHeaderFormat | null
   headerText: string | null
@@ -95,6 +97,7 @@ export function toCampaignTemplate(t: MetaTemplate): CampaignTemplate {
   return {
     name: t.name,
     language: t.language,
+    category: t.category,
     named: t.parameter_format === 'NAMED',
     headerFormat: header?.format ?? null,
     headerText: header?.format === 'TEXT' ? header.text ?? null : null,
