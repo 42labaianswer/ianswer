@@ -1564,7 +1564,7 @@ export default function InboxPage() {
           onClose={() => setPlantillaAbierta(false)}
           onSent={() => {
             setPlantillaAbierta(false)
-            queryClient.invalidateQueries({ queryKey: ['messagesData', selectedContact.external_id] })
+            void queryClient.invalidateQueries({ queryKey: ['messagesData', selectedContact.external_id] })
           }}
         />
       )}
