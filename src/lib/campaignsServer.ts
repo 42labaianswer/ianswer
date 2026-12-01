@@ -46,7 +46,16 @@ export async function getWhatsAppCredentials(admin: SupabaseClient, companyId: s
 }
 
 /** Plantillas de marketing aprobadas del WABA. Lanza Error con mensaje para el usuario. */
-export async function listMarketingTemplates(creds: WhatsAppCredentials, name?: string): Promise<CampaignTemplate[]> {
+export function listMarketingTemplates(creds: WhatsAppCredentials, name?: string): Promise<CampaignTemplate[]> {
+  return listApprovedTemplates(creds, ['MARKETING'], name)
+}
+
+/** Plantillas aprobadas del WABA de las categorías dadas. Lanza Error con mensaje para el usuario. */
+export async function listApprovedTemplates(
+  creds: WhatsAppCredentials,
+  categories: string[],
+  name?: string,
+): Promise<CampaignTemplate[]> {
   if (!creds.wabaId) throw new Error('No encontramos la cuenta de WhatsApp Business. Vuelve a conectar WhatsApp en Conectividad.')
 
   const params = new URLSearchParams({
@@ -70,7 +79,7 @@ export async function listMarketingTemplates(creds: WhatsAppCredentials, name?: 
   }
 
   return templates
-    .filter(t => t.status === 'APPROVED' && t.category === 'MARKETING')
+    .filter(t => t.status === 'APPROVED' && categories.includes(t.category))
     .filter(t => !name || t.name === name)
     .map(toCampaignTemplate)
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -78,6 +87,8 @@ export async function listMarketingTemplates(creds: WhatsAppCredentials, name?: 
 
 export interface AudienceContact {
   id: string
+  /** Con lo que la bandeja identifica la conversación (messages.patient_id). */
+  external_id: string
   phone: string
   name: string | null
 }
@@ -133,7 +144,7 @@ export async function loadAudience(admin: SupabaseClient, companyId: string, aud
       if (!phone || seen.has(phone)) continue
       if (allowedIds && !allowedIds.has(c.id as string)) continue
       seen.add(phone)
-      contacts.push({ id: c.id as string, phone, name: (c.name as string | null) ?? null })
+      contacts.push({ id: c.id as string, external_id: c.external_id as string, phone, name: (c.name as string | null) ?? null })
     }
     if (!data || data.length < 1000) break
   }

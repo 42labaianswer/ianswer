@@ -12,10 +12,10 @@ import toast from 'react-hot-toast'
 import {
   Search, Send, MoreVertical, CheckCheck, Filter,
   Inbox, User, MessageSquarePlus,
-  Sparkles, Flame, CreditCard, Heart, CheckCircle2,
+  Sparkles, Flame, CreditCard, Heart, CheckCircle2, FileText,
   Clock, ChevronDown, Bot, UserCog, BellRing, X,
   Mic, Image as ImageIcon, Play, Maximize2,
-  Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2, PauseCircle
+  Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2
 } from 'lucide-react'
 import Link from 'next/link'
 import {
@@ -23,9 +23,11 @@ import {
   type ChannelKey,
 } from '../../../components/ChannelBadge'
 import IAnswerLoader from '../../../components/IAnswerLoader'
+import TemplateChatModal from '../../../components/whatsapp/TemplateChatModal'
 import { audioAMp3, audioUrlToMp3, descargarBlob, nombreAudioMp3 } from '../../../lib/audioToMp3'
 import { setChatAbierto } from '../../../lib/mensajeEntrante'
 import { estadoVentana, ultimoMensajeDelCliente } from '../../../lib/ventana24h'
+import { HORAS_RETORNO_BOT, horasParaRetorno, inicioPlazoRetorno } from '../../../lib/retornoBot'
 
 type ActiveChat = { ids: Set<string>; channels: Record<string, ChannelKey>; lastAt: Record<string, string> }
 
@@ -41,6 +43,7 @@ type Contact = {
   ai_active: boolean
   /** Quién pausó el bot: 'human' desde iAnswer o 'bot' (pidió un asesor / límite del plan). */
   ai_paused_by?: 'human' | 'bot' | null
+  ai_paused_at?: string | null
   last_inbound_at?: string | null
   stage_updated_by?: 'system' | 'ai' | 'human'
   // Multicanal: el destinatario real (teléfono WA / PSID de Messenger / IGSID)
@@ -129,15 +132,24 @@ export default function InboxPage() {
 
 
   // 3. TANSTACK QUERY: Obtener TODOS los Contactos (Para el modal de Nuevo Chat)
-  const { data: allContacts = [], isLoading: isLoadingContacts, isSuccess: contactsLoaded } = useQuery({
+  // El realtime solo escucha mientras esta pantalla está abierta: lo que llegó
+  // estando en otra pantalla se trae al entrar o al volver a la pestaña, sin
+  // esperar a que venza la caché global de 5 min.
+  const { data: allContacts = [], isLoading: isLoadingContacts, isSuccess: contactsSuccess, isFetching: isFetchingContacts } = useQuery({
     queryKey: ['contactsData', userCompanyId],
     enabled: !!userCompanyId,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       const { data, error } = await supabase.from('contacts').select('*').eq('company_id', userCompanyId).order('created_at', { ascending: false })
       if (error) throw error
       return (data as Contact[]) || []
     }
   })
+  // Lista ya al día: con datos de caché un cliente recién creado todavía no
+  // aparece y se mostraría "No se encontró ese cliente".
+  const contactsLoaded = contactsSuccess && !isFetchingContacts
 
   // 3b. Abrir la conversación que piden el Gestor de clientes, Tareas y
   // Calendario: /dashboard/inbox?contactId=<contacts.id>. Después se limpia la
@@ -184,6 +196,9 @@ export default function InboxPage() {
   const { data: activeChat = { ids: new Set<string>(), channels: {} as Record<string, ChannelKey>, lastAt: {} as Record<string, string> } } = useQuery({
     queryKey: ['activeChat', userCompanyId],
     enabled: !!userCompanyId,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       const { data } = await supabase
         .from('messages')
@@ -250,6 +265,8 @@ export default function InboxPage() {
   const { data: messages = [], isSuccess: messagesLoaded } = useQuery({
     queryKey: ['messagesData', selectedContact?.external_id],
     enabled: !!selectedContact?.external_id,
+    staleTime: 0,
+    refetchOnMount: 'always',
     queryFn: async () => {
       const { data } = await supabase
         .from('messages')
@@ -361,23 +378,23 @@ export default function InboxPage() {
     }
   })
 
-  const toggleAIMutation = useMutation({
-    mutationFn: async (newAiStatus: boolean) => {
-      const cambios = newAiStatus ? { ai_active: true } : { ai_active: false, ai_paused_by: 'human' as const }
-      const { error } = await supabase.from('contacts').update(cambios).eq('id', selectedContact!.id);
+  // "Finalizar atención humana": devuelve la conversación al bot.
+  const reactivarIAMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('contacts').update({ ai_active: true }).eq('id', selectedContact!.id);
       if (error) throw error;
-      return newAiStatus;
     },
-    onMutate: async (newAiStatus) => {
+    onMutate: async () => {
       const prev = selectedContact;
-      const cambios = { ai_active: newAiStatus, ai_paused_by: newAiStatus ? null : 'human' as const }
+      const cambios = { ai_active: true, ai_paused_by: null }
       setSelectedContact({ ...prev!, ...cambios });
       queryClient.setQueryData(['contactsData', userCompanyId], (old: Contact[] = []) => old.map(c => c.id === prev?.id ? { ...c, ...cambios } : c));
       return { prev };
     },
-    onError: (err, newAiStatus, context) => {
-      toast.error('Error al cambiar el estado de la IA');
-      setSelectedContact(context?.prev!);
+    onSuccess: () => toast.success('Atención finalizada. El bot vuelve a responder a este cliente.'),
+    onError: (err, _vars, context) => {
+      toast.error('No se pudo finalizar la atención');
+      if (context?.prev) setSelectedContact(context.prev);
       queryClient.invalidateQueries({ queryKey: ['contactsData', userCompanyId] });
     }
   })
@@ -632,9 +649,6 @@ export default function InboxPage() {
       if (payload.type === 'audio') setPendingAudio(null);
       if (payload.type === 'image') setPendingImage(null);
 
-      if (selectedContact!.ai_active) {
-        toggleAIMutation.mutate(false);
-      }
       return { tempId, payload };
     },
     onError: (err, payload, context) => {
@@ -645,16 +659,30 @@ export default function InboxPage() {
   })
 
   const handleLeadStatusChange = (newStatus: LifecycleStage) => updateStageMutation.mutate(newStatus)
-  const handleToggleAI = () => toggleAIMutation.mutate(!selectedContact!.ai_active)
-  
+  const [plantillaAbierta, setPlantillaAbierta] = useState(false)
+
+  // Se guarda el id del chat para que la confirmación no se arrastre a otro chat.
+  const [confirmandoFinId, setConfirmandoFinId] = useState<string | null>(null)
+  const confirmandoFin = !!selectedContact && confirmandoFinId === selectedContact.id
+  const setConfirmandoFin = (v: boolean) => setConfirmandoFinId(v ? selectedContact?.id ?? null : null)
+  const finalizarAtencionHumana = () => {
+    reactivarIAMutation.mutate()
+    setConfirmandoFin(false)
+  }
+
   // Ventana de 24 h de Meta: fuera de ella el mensaje se ve enviado pero no llega.
   const ventana = estadoVentana(ultimoMensajeDelCliente(messages, selectedContact?.last_inbound_at))
   const ventanaCerrada = !!selectedContact && messagesLoaded && !ventana.abierta
+  // El humano solo escribe cuando el bot le pasó la conversación (ai_active = false).
+  const botAtendiendo = !!selectedContact && selectedContact.ai_active !== false
+  // Sin respuesta del equipo en 24 h, el bot vuelve solo (database/retorno_automatico_bot.sql).
+  const horasRetorno = botAtendiendo ? null : horasParaRetorno(inicioPlazoRetorno(messages, selectedContact?.ai_paused_at))
 
   const handleSendMessage = () => {
     if (sendMessageMutation.isPending || !selectedContact) return;
+    if (botAtendiendo) return;
     if (ventanaCerrada) {
-      toast.error('Pasaron más de 24 h desde el último mensaje del cliente. No le llegaría: usa una plantilla en Campañas.', { id: 'ventana-24h' })
+      toast.error('Pasaron más de 24 h desde el último mensaje del cliente. No le llegaría: usa una plantilla.', { id: 'ventana-24h' })
       return
     }
     // Sin el canal conectado no se puede enviar: se avisa antes de mandar nada
@@ -1103,24 +1131,23 @@ export default function InboxPage() {
 
                 <div className="hidden @2xl:block h-6 w-px bg-slate-200"></div>
 
-                {/* TOGGLE DE INTELIGENCIA ARTIFICIAL */}
-                <button 
-                  onClick={handleToggleAI}
-                  disabled={toggleAIMutation.isPending}
-                  title={selectedContact.ai_active ? 'IA respondiendo (clic para pasar a modo humano)' : 'Modo humano (clic para activar la IA)'}
-                  aria-label={selectedContact.ai_active ? 'IA respondiendo' : 'Modo humano'}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all border disabled:opacity-50
-                    ${selectedContact.ai_active 
-                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' 
-                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 shadow-inner'
-                    }`}
-                >
-                  {selectedContact.ai_active ? (
-                    <><Bot size={14} className="shrink-0" /> <span className="hidden @2xl:inline whitespace-nowrap">IA Respondiendo</span></>
-                  ) : (
-                    <><UserCog size={14} className="shrink-0 text-rose-600" /> <span className="hidden @2xl:inline whitespace-nowrap">Modo Humano</span></>
-                  )}
-                </button>
+                {/* Quién atiende: el bot, o una persona porque el cliente lo pidió.
+                    Solo se puede devolver al bot; pasar a humano lo decide el cliente. */}
+                {botAtendiendo ? (
+                  <span
+                    title="El bot está atendiendo esta conversación"
+                    className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 cursor-default select-none"
+                  >
+                    <Bot size={14} className="shrink-0" /> <span className="hidden @2xl:inline whitespace-nowrap">IA Respondiendo</span>
+                  </span>
+                ) : (
+                  <span
+                    title="Estás atendiendo a este cliente"
+                    className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 cursor-default select-none"
+                  >
+                    <UserCog size={14} className="shrink-0" /> <span className="hidden @2xl:inline whitespace-nowrap">Atención humana</span>
+                  </span>
+                )}
 
                 <div className="hidden @2xl:block h-6 w-px bg-slate-200"></div>
 
@@ -1159,19 +1186,48 @@ export default function InboxPage() {
 
             {/* Aviso si la IA está apagada: en rojo solo si la pausó el bot (el
                 cliente pidió a una persona); si la pausó alguien del equipo, neutro. */}
-            {!selectedContact.ai_active && (
-              selectedContact.ai_paused_by === 'human' ? (
-                <div
-                  className="text-white text-xs font-bold text-center py-1.5 shadow-md z-10 flex items-center justify-center gap-2"
-                  style={{ backgroundColor: 'var(--ia-theme)' }}
-                >
-                  <PauseCircle size={14} /> El bot está pausado.
-                </div>
-              ) : (
-                <div className="bg-rose-500 text-white text-xs font-bold text-center py-1.5 shadow-md z-10 flex items-center justify-center gap-2">
-                  <BellRing size={14} /> El bot está pausado. El cliente espera tu respuesta.
-                </div>
-              )
+            {!botAtendiendo && (
+              <div className="bg-emerald-50 border-b border-emerald-200 px-4 py-2 z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs">
+                <span className="flex items-center gap-2 font-bold text-emerald-800">
+                  <UserCog size={14} className="shrink-0" />
+                  {selectedContact.ai_paused_by === 'human'
+                    ? 'El bot está pausado: estás atendiendo a este cliente.'
+                    : 'El cliente pidió hablar con una persona. Estás atendiendo tú; el bot está en pausa.'}
+                </span>
+                {horasRetorno !== null && !confirmandoFin && (
+                  <span className="flex items-center gap-1 text-emerald-700" title={`Si nadie del equipo escribe en ${HORAS_RETORNO_BOT} h, el bot vuelve a atender solo.`}>
+                    <Clock size={12} className="shrink-0" />
+                    {horasRetorno > 0
+                      ? `Sin respuesta del equipo, el bot vuelve solo en ${horasRetorno} h.`
+                      : 'Sin respuesta del equipo, el bot vuelve en unos minutos.'}
+                  </span>
+                )}
+                {confirmandoFin ? (
+                  <span className="flex items-center gap-2">
+                    <span className="text-emerald-800">El bot volverá a responder y ya no podrás escribir aquí.</span>
+                    <button
+                      onClick={finalizarAtencionHumana}
+                      disabled={reactivarIAMutation.isPending}
+                      className="px-3 py-1 rounded-full font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50"
+                    >
+                      Confirmar
+                    </button>
+                    <button
+                      onClick={() => setConfirmandoFin(false)}
+                      className="px-3 py-1 rounded-full font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                    >
+                      Cancelar
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => setConfirmandoFin(true)}
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-full font-bold border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100 transition-colors"
+                  >
+                    <CheckCircle2 size={13} className="shrink-0" /> Finalizar atención humana
+                  </button>
+                )}
+              </div>
             )}
 
             {/* Mensajes */}
@@ -1180,7 +1236,7 @@ export default function InboxPage() {
                 <div className="h-full flex flex-col items-center justify-center text-slate-400">
                   <MessageSquarePlus size={48} className="text-slate-200 mb-4" />
                   <p className="font-medium">No hay mensajes aún.</p>
-                  <p className="text-sm">Escribe abajo para iniciar la conversación.</p>
+                  {!botAtendiendo && <p className="text-sm">Escribe abajo para iniciar la conversación.</p>}
                 </div>
               ) : (
                 messages.map((msg) => {
@@ -1314,16 +1370,33 @@ export default function InboxPage() {
                 className="hidden"
               />
 
-              {ventanaCerrada && (
-                <div className="flex items-start gap-2.5 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                  <AlertTriangle size={15} className="text-amber-600 shrink-0 mt-0.5" />
+              {botAtendiendo && (
+                <div className="flex items-start gap-2.5 p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900">
+                  <Bot size={15} className="text-indigo-600 shrink-0 mt-0.5" />
                   <p>
-                    <strong>Este cliente no ha escrito en las últimas 24 h.</strong>{' '}
-                    {CHANNELS[channelOf(selectedContact)].label} no entrega mensajes normales fuera de esa ventana: el
-                    mensaje se vería enviado pero no le llegaría. Para retomar la conversación usa una{' '}
-                    <Link href="/dashboard/campaigns" className="font-bold underline hover:no-underline">plantilla en Campañas</Link>,
-                    o espera a que te vuelva a escribir.
+                    <strong>El bot está atendiendo esta conversación.</strong>{' '}
+                    Podrás escribir aquí cuando el cliente pida hablar con una persona.
                   </p>
+                </div>
+              )}
+
+              {ventanaCerrada && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+                  <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+                  <p className="flex-1 min-w-[220px]">
+                    <strong>Este cliente no ha escrito en las últimas 24 h.</strong>{' '}
+                    {channelOf(selectedContact) === 'whatsapp'
+                      ? 'WhatsApp solo permite escribirle con una plantilla aprobada, o esperar a que vuelva a escribir.'
+                      : `${CHANNELS[channelOf(selectedContact)].label} no entrega mensajes fuera de esa ventana: espera a que te vuelva a escribir.`}
+                  </p>
+                  {channelOf(selectedContact) === 'whatsapp' && !selectedContact._sinContacto && (
+                    <button
+                      onClick={() => setPlantillaAbierta(true)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shrink-0"
+                    >
+                      <FileText size={13} className="shrink-0" /> Enviar plantilla
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -1414,6 +1487,7 @@ export default function InboxPage() {
               )}
 
               {/* === BARRA PRINCIPAL DE INPUT === */}
+              {!botAtendiendo && (
               <div className="flex items-end gap-2 bg-[#F8FAFC] p-2 rounded-2xl border border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
                 {/* Botón adjuntar imagen */}
                 <button
@@ -1445,7 +1519,7 @@ export default function InboxPage() {
                     pendingImage ? 'Imagen lista — pulsa enviar' :
                     pendingAudio ? 'Audio listo — pulsa enviar' :
                     isRecording ? 'Grabando audio...' :
-                    'Escribe para responder como humano (apaga la IA automáticamente)...'
+                    'Escribe tu respuesta...'
                   }
                   className="flex-1 max-h-32 bg-transparent border-none outline-none px-3 py-2 text-sm text-slate-900 resize-none disabled:opacity-50"
                   value={newMessage}
@@ -1470,6 +1544,7 @@ export default function InboxPage() {
                   )}
                 </button>
               </div>
+              )}
             </div>
           </>
         ) : (
@@ -1481,6 +1556,18 @@ export default function InboxPage() {
           </div>
         )}
       </div>
+
+      {plantillaAbierta && selectedContact && (
+        <TemplateChatModal
+          contactId={selectedContact.id}
+          contactName={selectedContact.name}
+          onClose={() => setPlantillaAbierta(false)}
+          onSent={() => {
+            setPlantillaAbierta(false)
+            queryClient.invalidateQueries({ queryKey: ['messagesData', selectedContact.external_id] })
+          }}
+        />
+      )}
 
       {/* MODAL DE NUEVO MENSAJE */}
       {isNewChatOpen && (

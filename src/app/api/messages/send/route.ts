@@ -84,16 +84,25 @@ export async function POST(request: Request) {
     // ── Contacto y canal ──────────────────────────────────────────────────
     const { data: porExternalId } = await supabase
       .from('contacts')
-      .select('id, external_id, platform')
+      .select('id, external_id, platform, ai_active')
       .eq('company_id', companyId)
       .eq('external_id', patient_id)
       .limit(1)
       .maybeSingle()
     // contacts.id es uuid: compararlo con un teléfono hace fallar la consulta.
     const contacto = porExternalId || (UUID.test(patient_id)
-      ? (await supabase.from('contacts').select('id, external_id, platform')
+      ? (await supabase.from('contacts').select('id, external_id, platform, ai_active')
           .eq('company_id', companyId).eq('id', patient_id).maybeSingle()).data
       : null)
+
+    // Solo se escribe cuando el bot pasó la conversación a una persona
+    // (ai_active = false); mientras el bot atiende, contesta él.
+    if (contacto && contacto.ai_active !== false) {
+      return NextResponse.json(
+        { success: false, error: 'El bot está atendiendo esta conversación. Podrás escribir cuando el cliente pida hablar con una persona.' },
+        { status: 409 }
+      )
+    }
 
     const canal: Canal = body.channel || (contacto?.platform as Canal) || 'whatsapp'
     const destinatario = contacto?.external_id || patient_id
