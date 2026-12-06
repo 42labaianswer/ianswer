@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import {
-  greetingName, recentConversations, weekDays, ymd, type AppointmentRow, type Conversation,
+  greetingName, lastClientSenders, recentConversations, weekDays, ymd, type AppointmentRow, type Conversation,
 } from '../lib/dashboardHome'
 
 export type DashboardNotification = {
@@ -27,7 +27,7 @@ export type DashboardHomeData = {
   pendingChats: number
   teamCount: number
   activeOrders: number
-  /** Últimos 3 clientes y miembros del equipo dados de alta, como atajos. */
+  /** Atajos: los últimos 3 clientes que escribieron y los últimos 3 miembros del equipo dados de alta. */
   recentClients: { id: string; name: string | null; phone: string | null }[]
   recentTeam: { id: string; full_name: string | null; avatar_url: string | null }[]
   conversations: (Conversation & { name: string | null; contactId: string | null })[]
@@ -85,11 +85,24 @@ export function useDashboardHome() {
       ])
 
       const conversations = recentConversations(msgsRes.data || [], 3)
-      const ids = conversations.map(c => c.patientId)
+      const senders = lastClientSenders(msgsRes.data || [], 3)
+      const ids = [...new Set([...conversations.map(c => c.patientId), ...senders])]
       const { data: contacts } = ids.length
-        ? await supabase.from('contacts').select('id, external_id, name').eq('company_id', companyId).in('external_id', ids)
-        : { data: [] as { id: string, external_id: string, name: string | null }[] }
+        ? await supabase.from('contacts').select('id, external_id, name, phone').eq('company_id', companyId).in('external_id', ids)
+        : { data: [] as { id: string, external_id: string, name: string | null, phone: string | null }[] }
       const contactByExternalId = new Map((contacts || []).map(c => [c.external_id, c]))
+
+      // Atajos: los últimos que escribieron; si son menos de 3, se completa con
+      // los últimos dados de alta (p. ej. creados a mano sin conversación).
+      const recentClients: DashboardHomeData['recentClients'] = []
+      for (const c of [
+        ...senders.map(id => contactByExternalId.get(id)).filter(c => !!c),
+        ...(recentClientsRes.data || []),
+      ]) {
+        if (recentClients.length >= 3) break
+        if (recentClients.some(r => r.id === c.id)) continue
+        recentClients.push({ id: c.id, name: c.name, phone: c.phone })
+      }
 
       // Las citas pueden colgar de la empresa o de una agenda; se juntan sin repetir.
       const byId = new Map<string, AppointmentRow>()
@@ -110,7 +123,7 @@ export function useDashboardHome() {
         pendingChats: pendingRes.count || 0,
         teamCount: teamRes.count || 0,
         activeOrders: ordersRes.count || 0,
-        recentClients: recentClientsRes.data || [],
+        recentClients,
         recentTeam: recentTeamRes.data || [],
         conversations: conversations.map(c => {
           const contacto = contactByExternalId.get(c.patientId)
