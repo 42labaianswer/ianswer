@@ -22,7 +22,7 @@ import { useIsAdmin } from '../../../hooks/useIsAdmin'
 import IAnswerLoader from '../../../components/IAnswerLoader'
 import { useWorkspace } from '../../../components/WorkspaceContext'
 import {
-  CAMPAIGN_STAGES, fillVars, templateParamsError,
+  CAMPAIGN_STAGES, fillVars, templateParamsError, whatsappManagerTemplatesUrl,
   type CampaignTemplate, type TemplateParams,
 } from '../../../lib/campaigns'
 
@@ -52,6 +52,7 @@ interface Overview {
   campaigns: CampaignRow[]
   tags: Tag[]
   whatsapp_connected: boolean
+  waba_id: string | null
 }
 interface SendResult { sent: number; failed: number; first_error: string | null; usage: Usage }
 
@@ -134,6 +135,7 @@ function CampaignsContent() {
     queryFn: () => apiJson<Overview>('/api/campaigns'),
   })
   const whatsappConnected = overviewQuery.data?.whatsapp_connected ?? false
+  const managerUrl = whatsappManagerTemplatesUrl(overviewQuery.data?.waba_id)
 
   const templatesQuery = useQuery({
     queryKey: ['campaign-templates'],
@@ -356,7 +358,7 @@ function CampaignsContent() {
               <p className="mt-1.5 text-xs font-semibold text-amber-700">
                 No tienes plantillas de marketing aprobadas, por eso todavía no puedes mandar campañas. Créalas en{' '}
                 <a
-                  href="https://business.facebook.com/wa/manage/message-templates/"
+                  href={managerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold underline"
@@ -369,7 +371,7 @@ function CampaignsContent() {
               <p className="mt-1.5 text-xs text-slate-500">
                 Las plantillas se crean y aprueban en{' '}
                 <a
-                  href="https://business.facebook.com/wa/manage/message-templates/"
+                  href={managerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-indigo-600 hover:underline"

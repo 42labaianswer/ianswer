@@ -59,6 +59,16 @@ export function errorMessage(e: unknown, fallback: string): string {
   return fallback
 }
 
+/**
+ * Plantillas en WhatsApp Manager. Con el WABA de la empresa abre esa cuenta;
+ * sin él Meta abre la última que el usuario tenía seleccionada, que puede ser
+ * otra (p. ej. su cuenta personal).
+ */
+export function whatsappManagerTemplatesUrl(wabaId?: string | null): string {
+  const base = 'https://business.facebook.com/latest/whatsapp_manager/message_templates'
+  return wabaId ? `${base}?asset_id=${encodeURIComponent(wabaId)}` : base
+}
+
 export const CAMPAIGN_STAGES = ['new_lead', 'hot_lead', 'payment', 'customer'] as const
 
 const VAR_RE = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g
