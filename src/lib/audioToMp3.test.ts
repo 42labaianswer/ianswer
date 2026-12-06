@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  MP3_SAMPLE_RATE, audioAMp3, audioUrlToMp3, codificarMp3, descargarBlob, mezclarAMonoInt16, nombreAudioMp3,
+  MP3_SAMPLE_RATE, PICO_MINIMO_AUDIO, audioAMp3, audioUrlToMp3, codificarMp3, descargarBlob, mezclarAMonoInt16, nombreAudioMp3,
 } from './audioToMp3'
 
 afterEach(() => {
@@ -73,12 +73,21 @@ describe('audioAMp3 y audioUrlToMp3', () => {
     return { close }
   }
 
-  it('convierte una grabación a MP3 y devuelve su duración', async () => {
+  it('convierte una grabación a MP3 y devuelve su duración y su pico', async () => {
     const { close } = stubAudioContext([tono(2)])
-    const { mp3, duracion } = await audioAMp3(new ArrayBuffer(8))
+    const { mp3, duracion, pico } = await audioAMp3(new ArrayBuffer(8))
     expect(mp3.type).toBe('audio/mpeg')
     expect(duracion).toBe(2)
+    expect(pico).toBeCloseTo(0.5, 2)
+    expect(pico).toBeGreaterThan(PICO_MINIMO_AUDIO)
     expect(close).toHaveBeenCalled()
+  })
+
+  it('una grabación muda queda por debajo del pico mínimo', async () => {
+    stubAudioContext([new Float32Array(MP3_SAMPLE_RATE)])
+    const { pico } = await audioAMp3(new ArrayBuffer(8))
+    expect(pico).toBe(0)
+    expect(pico).toBeLessThan(PICO_MINIMO_AUDIO)
   })
 
   it('descarga, decodifica y devuelve un MP3', async () => {

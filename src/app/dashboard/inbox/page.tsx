@@ -24,7 +24,12 @@ import {
 } from '../../../components/ChannelBadge'
 import IAnswerLoader from '../../../components/IAnswerLoader'
 import TemplateChatModal from '../../../components/whatsapp/TemplateChatModal'
-import { audioAMp3, audioUrlToMp3, descargarBlob, nombreAudioMp3 } from '../../../lib/audioToMp3'
+import MicrofonoDialog, { type ModoMicrofono } from '../../../components/MicrofonoDialog'
+import { abrirMicrofono, esPermisoDenegado, estadoPermisoMicrofono, guardarMicrofono, vigilarSilencio } from '../../../lib/microfono'
+
+// Si en este tiempo no entra nada de sonido, el micrófono está mudo y se ofrece elegir otro.
+const SEGUNDOS_SIN_SONIDO = 2.5
+import { PICO_MINIMO_AUDIO, audioAMp3, audioUrlToMp3, descargarBlob, nombreAudioMp3 } from '../../../lib/audioToMp3'
 import { setChatAbierto } from '../../../lib/mensajeEntrante'
 import { estadoVentana, ultimoMensajeDelCliente } from '../../../lib/ventana24h'
 import { HORAS_RETORNO_BOT, horasParaRetorno, inicioPlazoRetorno } from '../../../lib/retornoBot'
@@ -439,6 +444,8 @@ export default function InboxPage() {
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const recordingStreamRef = useRef<MediaStream | null>(null)
   const descartarGrabacionRef = useRef(false)
+  const detenerVigilanciaRef = useRef<(() => void) | null>(null)
+  const [dialogoMicrofono, setDialogoMicrofono] = useState<{ modo: ModoMicrofono; microfono?: string } | null>(null)
 
   // Subir archivo a Supabase Storage (devuelve URL pública)
   const uploadToStorage = async (file: Blob, ext: string, folder: 'audio' | 'image'): Promise<string> => {
@@ -480,9 +487,17 @@ export default function InboxPage() {
 
   // Grabación de audio con MediaRecorder
   const startRecording = async () => {
+    const permiso = await estadoPermisoMicrofono()
+    if (permiso === 'prompt') return setDialogoMicrofono({ modo: 'permiso' })
+    if (permiso === 'denied') return setDialogoMicrofono({ modo: 'bloqueado' })
+    await iniciarGrabacion()
+  }
+
+  const iniciarGrabacion = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await abrirMicrofono()
       recordingStreamRef.current = stream
+      const microfono = stream.getAudioTracks()[0]?.label || ''
       // Se graba en lo que soporte el navegador y al terminar se convierte a MP3:
       // el MP4 fragmentado que genera Chrome no lo abren varios reproductores, y
       // MP3 lo aceptan WhatsApp, Messenger, Instagram y cualquier equipo.
@@ -503,13 +518,19 @@ export default function InboxPage() {
         const grabacion = new Blob(audioChunksRef.current, { type: recorder.mimeType })
         let blob: Blob
         let duration: number
+        let pico: number
         try {
-          const { mp3, duracion } = await audioAMp3(await grabacion.arrayBuffer())
-          blob = mp3
-          duration = Math.round(duracion)
+          const convertido = await audioAMp3(await grabacion.arrayBuffer())
+          blob = convertido.mp3
+          duration = Math.round(convertido.duracion)
+          pico = convertido.pico
         } catch (e) {
           console.error(e)
           toast.error('No se pudo procesar el audio. Intenta grabarlo de nuevo.')
+          return
+        }
+        if (pico < PICO_MINIMO_AUDIO) {
+          setDialogoMicrofono({ modo: 'mudo', microfono })
           return
         }
         setPendingAudio({ blob, duration: Math.max(1, duration), preview: URL.createObjectURL(blob) })
@@ -522,21 +543,38 @@ export default function InboxPage() {
       recordingTimerRef.current = setInterval(() => {
         setRecordingDuration(d => d + 1)
       }, 1000)
+      // stopRecording no sirve aquí: lee isRecording del render en que empezó la grabación.
+      detenerVigilanciaRef.current = vigilarSilencio(stream, PICO_MINIMO_AUDIO, SEGUNDOS_SIN_SONIDO * 1000, () => {
+        descartarGrabacionRef.current = true
+        detenerGrabacion()
+        setDialogoMicrofono({ modo: 'mudo', microfono })
+      })
     } catch (err) {
       console.error(err)
-      toast.error('No se pudo acceder al micrófono. Permite el acceso e intenta de nuevo.')
+      if (esPermisoDenegado(err)) setDialogoMicrofono({ modo: 'bloqueado' })
+      else toast.error('No se pudo abrir el micrófono.')
+    }
+  }
+
+  const elegirMicrofono = (deviceId: string) => {
+    guardarMicrofono(deviceId)
+    setDialogoMicrofono(null)
+    toast.success('Micrófono cambiado. Graba de nuevo.')
+  }
+
+  const detenerGrabacion = () => {
+    detenerVigilanciaRef.current?.()
+    detenerVigilanciaRef.current = null
+    if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop()
+    setIsRecording(false)
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current)
+      recordingTimerRef.current = null
     }
   }
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop()
-      setIsRecording(false)
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current)
-        recordingTimerRef.current = null
-      }
-    }
+    if (mediaRecorderRef.current && isRecording) detenerGrabacion()
   }
 
   const cancelRecording = () => {
@@ -553,6 +591,7 @@ export default function InboxPage() {
     return () => {
       // cleanup al desmontar
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current)
+      detenerVigilanciaRef.current?.()
       recordingStreamRef.current?.getTracks().forEach(t => t.stop())
       if (pendingAudio) URL.revokeObjectURL(pendingAudio.preview)
     }
@@ -1564,6 +1603,16 @@ export default function InboxPage() {
             setPlantillaAbierta(false)
             void queryClient.invalidateQueries({ queryKey: ['messagesData', selectedContact.external_id] })
           }}
+        />
+      )}
+
+      {dialogoMicrofono && (
+        <MicrofonoDialog
+          modo={dialogoMicrofono.modo}
+          microfonoActual={dialogoMicrofono.microfono}
+          onCerrar={() => setDialogoMicrofono(null)}
+          onContinuar={() => { setDialogoMicrofono(null); void iniciarGrabacion() }}
+          onElegir={elegirMicrofono}
         />
       )}
 
