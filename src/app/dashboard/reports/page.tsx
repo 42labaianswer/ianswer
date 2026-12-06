@@ -367,7 +367,6 @@ export default function ReportsPage() {
       {/* HEADER PRO CON FILTRO DE FECHAS */}
       <PageHeader
         title="Métricas"
-        description="Controla tu rendimiento, descubre oportunidades y evalúa a tu equipo."
         actions={
           <>
             <div className="bg-white p-2 rounded-xl border border-slate-200 flex items-center gap-3 shrink-0">

@@ -130,7 +130,7 @@ export default function TagsPage() {
           </div>
           <h2 className="text-2xl font-black text-slate-900 mb-2">Etiquetas no disponibles en tu plan</h2>
           <p className="text-sm text-slate-600 max-w-md mx-auto mb-6">
-            Crea tus propias etiquetas (diabetes, VIP, seguro Metlife...) y úsalas para filtrar y agrupar pacientes. En el plan premium, las etiquetas que marques las lee también el agente IA.
+            Crea tus propias etiquetas (VIP, cliente frecuente, mayorista...) y úsalas para filtrar y agrupar tus contactos. En el plan premium, las etiquetas que marques las lee también el agente IA.
           </p>
           <button onClick={() => router.push('/dashboard/plans')} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-black rounded-xl shadow-md inline-flex items-center gap-2">
             Ver planes disponibles
@@ -200,7 +200,7 @@ export default function TagsPage() {
           </h3>
           <p className="text-sm text-slate-500 max-w-md mx-auto mb-6">
             {tags.length === 0
-              ? 'Crea tu primera etiqueta. Ejemplos comunes: diabetes, hipertensión, VIP, seguro Metlife, revisión anual pendiente.'
+              ? 'Crea tu primera etiqueta. Ejemplos comunes: VIP, cliente frecuente, mayorista, seguimiento pendiente, primera compra.'
               : 'Ajusta tu búsqueda o crea una nueva etiqueta.'}
           </p>
           {tags.length === 0 && (
@@ -427,7 +427,7 @@ function TagFormModal({ tag, companyId, canEditAi, onClose, onSaved }: {
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="Ej. diabetes, VIP, seguro Metlife"
+              placeholder="Ej. VIP, cliente frecuente, mayorista"
               className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:bg-white focus:border-purple-500"
             />
           </div>

@@ -118,7 +118,6 @@ export default function FacturasPage() {
       <PageHeader
         eyebrow="FACTURACIÓN"
         title="Mis facturas"
-        description="Historial de CFDIs emitidos por iAnswer. Puedes descargar el XML y PDF de cada factura timbrada."
       />
 
       {!hasTaxData && (

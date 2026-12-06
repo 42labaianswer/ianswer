@@ -173,7 +173,6 @@ export default function TeamPage() {
           MainContainer. */}
       <PageHeader
         title="Equipo"
-        description="Tu equipo profesional. El bot responde sobre cada miembro como su recepcionista."
       />
       {/* Action bar: botón Nuevo + contador */}
       <div className="flex items-center justify-between mb-6">

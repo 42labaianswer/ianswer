@@ -10,12 +10,12 @@ import { ArrowLeft } from 'lucide-react'
 // ----------------------------------------------------------------------------
 // Header consistente para todas las pages del dashboard. Coincide visualmente
 // con el header del módulo CRM: eyebrow opcional, título grande, descripción
-// y slot de acciones a la derecha.
+// opcional (solo para datos, p. ej. un conteo) y slot de acciones a la derecha,
+// centrados en vertical.
 //
 // Uso:
 //   <PageHeader
 //     title="Reportes"
-//     description="Métricas y KPIs en tiempo real."
 //     actions={<button>+ Crear reporte</button>}
 //   />
 //
@@ -35,7 +35,7 @@ interface PageHeaderProps {
 export default function PageHeader({ eyebrow, title, description, actions, back }: PageHeaderProps) {
   return (
     <div className="-mx-4 md:-mx-8 -mt-4 md:-mt-6 mb-4 md:mb-6 px-4 md:px-8 py-4 md:py-5 bg-white border-b border-slate-200">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div className="min-w-0 flex-1 sm:min-w-[14rem]">
           {back && (
             <Link

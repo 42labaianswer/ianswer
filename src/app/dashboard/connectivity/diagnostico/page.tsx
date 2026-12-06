@@ -64,7 +64,6 @@ export default function DiagnosticoCanalesPage() {
       <PageHeader
         back={{ href: '/dashboard/connectivity', label: 'Conectividad' }}
         title="Diagnóstico de canales"
-        description="Revisa si tus canales están realmente funcionando, antes de que un cliente se quede sin respuesta."
         actions={
           <button
             onClick={() => cargar()}

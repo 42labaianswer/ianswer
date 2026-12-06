@@ -7,7 +7,7 @@ export type Crumb = { label: string; href: string | null }
 type Labels = { clients?: string; staff_plural?: string } | null | undefined
 
 const SECTION: Record<string, string> = {
-  addons: 'Extras',
+  addons: 'Marketplace',
   admin: 'Panel Admin',
   'ai-agent': 'Agente AI',
   billing: 'Facturación',

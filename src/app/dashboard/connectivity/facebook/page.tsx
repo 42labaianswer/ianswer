@@ -260,7 +260,6 @@ export default function FacebookConnectPage() {
       <PageHeader
         back={{ href: '/dashboard/connectivity', label: 'Conectividad' }}
         title="Conectar Facebook Messenger"
-        description="Permite que tu asistente de IA responda los mensajes de tu página de Facebook."
         actions={
           <button
             onClick={() => setShowDiag(v => !v)}

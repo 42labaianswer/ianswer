@@ -433,7 +433,6 @@ export default function CalendarPage() {
       {/* HEADER DE CALENDARIOS */}
       <PageHeader
         title="Calendarios"
-        description="Gestiona agendas de equipos y locaciones."
         actions={
           <AgendaSwitcher
             agendas={agendas}

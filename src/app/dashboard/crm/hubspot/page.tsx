@@ -90,7 +90,6 @@ function Paywall() {
       <PageHeader
         eyebrow="INTEGRACIÓN"
         title="HubSpot CRM"
-        description="Sincroniza tus contactos de HubSpot con iAnswer automáticamente."
       />
       <div className="mx-auto mt-12 max-w-2xl">
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
@@ -178,7 +177,6 @@ function ConnectView() {
       <PageHeader
         eyebrow="INTEGRACIÓN"
         title="Conecta tu cuenta HubSpot"
-        description="Genera un Private App Token en HubSpot y pégalo abajo."
       />
 
       <div className="mx-auto max-w-3xl space-y-5">

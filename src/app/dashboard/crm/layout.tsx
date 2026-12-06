@@ -18,10 +18,10 @@ import { useEntitlements } from '../../../hooks/useEntitlements'
 import { planLockFor } from '../../../lib/planLocks'
 
 const TABS = [
-  { slug: 'clientes',      label: 'Clientes',       icon: Users,      title: 'Clientes',        description: 'Tu base de contactos y prospectos.' },
-  { slug: 'tareas',        label: 'Tareas',         icon: ListChecks, title: 'Tareas',          description: 'Pendientes y seguimientos. Anclas a un contacto o asignas a alguien del equipo.' },
-  { slug: 'recordatorios', label: 'Recordatorios',  icon: Bell,       title: 'Recordatorios',   description: 'Avisos automáticos que el bot envía al cliente o a tu equipo.' },
-  { slug: 'etiquetas',     label: 'Etiquetas',      icon: TagIcon,    title: 'Etiquetas',       description: 'Categorías visuales para segmentar y organizar tu base.' }
+  { slug: 'clientes',      label: 'Clientes',       icon: Users,      title: 'Clientes' },
+  { slug: 'tareas',        label: 'Tareas',         icon: ListChecks, title: 'Tareas' },
+  { slug: 'recordatorios', label: 'Recordatorios',  icon: Bell,       title: 'Recordatorios' },
+  { slug: 'etiquetas',     label: 'Etiquetas',      icon: TagIcon,    title: 'Etiquetas' }
 ] as const
 
 export default function CrmLayout({ children }: { children: React.ReactNode }) {
@@ -106,22 +106,16 @@ export default function CrmLayout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col lg:overflow-hidden">
         {/* Header del tab (desktop) */}
         <header className="hidden lg:block bg-white border-b border-slate-200 px-8 py-5 shrink-0">
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight mb-0.5">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             {currentTab.title}
           </h1>
-          <p className="text-sm text-slate-500 font-medium">
-            {currentTab.description}
-          </p>
         </header>
 
         {/* Header del tab (mobile - más compacto) */}
         <header className="lg:hidden bg-white border-b border-slate-200 px-4 py-4">
-          <h1 className="text-xl font-black text-slate-900 tracking-tight mb-0.5">
+          <h1 className="text-xl font-black text-slate-900 tracking-tight">
             {currentTab.title}
           </h1>
-          <p className="text-xs text-slate-500 font-medium">
-            {currentTab.description}
-          </p>
         </header>
 
         {/* Page content scrolleable */}

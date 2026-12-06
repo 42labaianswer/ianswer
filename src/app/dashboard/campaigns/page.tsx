@@ -223,7 +223,13 @@ function CampaignsContent() {
 
   const send = () => { if (template) sendMutation.mutate() }
 
-  if (overviewQuery.isLoading) return <IAnswerLoader />
+  if (overviewQuery.isLoading) {
+    return (
+      <div className="h-[calc(100vh-120px)] flex items-center justify-center">
+        <IAnswerLoader size={40} label="Cargando campañas..." />
+      </div>
+    )
+  }
   if (overviewQuery.isError) {
     return (
       <div className="pb-20">
@@ -245,7 +251,6 @@ function CampaignsContent() {
     <div className="pb-20">
       <PageHeader
         title="Campañas"
-        description="Manda una plantilla de marketing aprobada por Meta a tus contactos de WhatsApp. Solo cuentan los mensajes que Meta acepta; los contactos que se dieron de baja nunca la reciben."
       />
 
       {/* ─── Uso del periodo ─── */}

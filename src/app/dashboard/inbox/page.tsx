@@ -770,7 +770,7 @@ export default function InboxPage() {
 
   if (isPageLoading) {
     return (
-      <div className="h-[calc(100vh-120px)] flex items-center justify-center bg-white rounded-3xl border border-slate-200 mt-8">
+      <div className="h-full flex items-center justify-center bg-white">
         <IAnswerLoader size={40} label="Cargando bandeja..." />
       </div>
     )
@@ -847,7 +847,7 @@ export default function InboxPage() {
   )
 
   return (
-    <div className="h-[calc(100vh-120px)] flex bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden text-slate-900 mt-8 animate-in fade-in duration-500">
+    <div className="h-full flex bg-white overflow-hidden text-slate-900 animate-in fade-in duration-500">
       
       {/* COLUMNA 1: Filtros y Funnels */}
       <div className="w-64 bg-slate-50 border-r border-slate-200 flex flex-col py-4 hidden lg:flex">
@@ -1015,12 +1015,8 @@ export default function InboxPage() {
               {connectedChannels.length <= 1 && <span>Nuevo chat</span>}
             </button>
           </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              {channelFilter !== 'all' && <ChannelBadge channel={channelFilter} />}
-              Filtro: {activeFilter === 'all' ? 'Todos' : funnels[activeFilter]?.name}
-            </span>
-            {attentionOnly && (
+          {attentionOnly && (
+            <div className="flex items-center text-sm">
               <button
                 type="button"
                 onClick={() => setAttentionOnly(false)}
@@ -1029,8 +1025,8 @@ export default function InboxPage() {
               >
                 <BellRing size={12} /> Requieren atención <X size={12} />
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto">
