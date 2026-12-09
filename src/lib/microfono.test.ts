@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   abrirMicrofono, esPermisoDenegado, estadoPermisoMicrofono, guardarMicrofono, listarMicrofonos, microfonoGuardado,
+  vigilarSilencio,
 } from './microfono'
 
 const STREAM = { getAudioTracks: () => [{ label: 'Micrófono (Realtek(R) Audio)' }], getTracks: () => [] }
@@ -94,6 +95,90 @@ describe('micrófonos virtuales', () => {
     ])
     expect(await abrirMicrofono()).toBe(steam.stream)
     expect(steam.stop).not.toHaveBeenCalled()
+  })
+
+  it('si el real no se puede abrir se queda con el predeterminado', async () => {
+    const steam = pista('Micrófono (Steam Streaming Microphone)')
+    stubMedia(async (c) => {
+      if (c.audio === true) return steam.stream
+      throw error('NotReadableError')
+    }, [
+      { kind: 'audioinput', deviceId: 'realtek', label: 'Micrófono (Realtek(R) Audio)' },
+    ])
+    expect(await abrirMicrofono()).toBe(steam.stream)
+    expect(steam.stop).not.toHaveBeenCalled()
+  })
+})
+
+describe('microfonoGuardado', () => {
+  it('sin localStorage devuelve null y guardar no truena', () => {
+    vi.stubGlobal('localStorage', undefined)
+    expect(microfonoGuardado()).toBeNull()
+    expect(() => guardarMicrofono('mic-usb')).not.toThrow()
+  })
+})
+
+describe('vigilarSilencio', () => {
+  let nivel: number
+  let close: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    nivel = 0
+    close = vi.fn(async () => {})
+    vi.stubGlobal('AudioContext', class {
+      createAnalyser() {
+        return { fftSize: 4, getFloatTimeDomainData: (m: Float32Array) => m.fill(nivel) }
+      }
+      createMediaStreamSource() {
+        return { connect: () => {} }
+      }
+      close = close
+    })
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const stream = {} as MediaStream
+
+  it('avisa si no entra sonido en el tiempo dado', () => {
+    const onSilencio = vi.fn()
+    vigilarSilencio(stream, 0.01, 1000, onSilencio)
+    vi.advanceTimersByTime(900)
+    expect(onSilencio).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(200)
+    expect(onSilencio).toHaveBeenCalledTimes(1)
+    expect(close).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(2000)
+    expect(onSilencio).toHaveBeenCalledTimes(1)
+  })
+
+  it('deja de vigilar en cuanto entra sonido', () => {
+    const onSilencio = vi.fn()
+    vigilarSilencio(stream, 0.01, 1000, onSilencio)
+    nivel = -0.5
+    vi.advanceTimersByTime(100)
+    expect(close).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(2000)
+    expect(onSilencio).not.toHaveBeenCalled()
+  })
+
+  it('la función devuelta detiene la vigilancia una sola vez', () => {
+    const onSilencio = vi.fn()
+    const detener = vigilarSilencio(stream, 0.01, 1000, onSilencio)
+    detener()
+    detener()
+    vi.advanceTimersByTime(2000)
+    expect(close).toHaveBeenCalledTimes(1)
+    expect(onSilencio).not.toHaveBeenCalled()
+  })
+
+  it('sin Web Audio no vigila', () => {
+    vi.stubGlobal('AudioContext', class { constructor() { throw new Error('no soportado') } })
+    const onSilencio = vi.fn()
+    const detener = vigilarSilencio(stream, 0.01, 1000, onSilencio)
+    vi.advanceTimersByTime(2000)
+    expect(() => detener()).not.toThrow()
+    expect(onSilencio).not.toHaveBeenCalled()
   })
 })
 
