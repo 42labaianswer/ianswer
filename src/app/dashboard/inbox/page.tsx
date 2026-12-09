@@ -15,7 +15,7 @@ import {
   Sparkles, Flame, CreditCard, Heart, CheckCircle2, FileText,
   Clock, ChevronDown, Bot, UserCog, BellRing, X,
   Mic, Image as ImageIcon, Play, Maximize2,
-  Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2
+  Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2, Info
 } from 'lucide-react'
 import { tipoArchivoOtro } from '../../../lib/mensajeMedia'
 import Link from 'next/link'
@@ -34,6 +34,9 @@ import { PICO_MINIMO_AUDIO, audioAMp3, audioUrlToMp3, descargarBlob, nombreAudio
 import { setChatAbierto } from '../../../lib/mensajeEntrante'
 import { estadoVentana, ultimoMensajeDelCliente } from '../../../lib/ventana24h'
 import { HORAS_RETORNO_BOT, horasParaRetorno, inicioPlazoRetorno } from '../../../lib/retornoBot'
+
+// Artículo del centro de ayuda (database/help_guia_mensajes.sql).
+const GUIA_MENSAJES_SLUG = 'guia-mensajes'
 
 type ActiveChat = { ids: Set<string>; channels: Record<string, ChannelKey>; lastAt: Record<string, string> }
 
@@ -715,6 +718,7 @@ export default function InboxPage() {
   const ventanaCerrada = !!selectedContact && messagesLoaded && !ventana.abierta
   // El humano solo escribe cuando el bot le pasó la conversación (ai_active = false).
   const botAtendiendo = !!selectedContact && selectedContact.ai_active !== false
+  const inputBloqueado = botAtendiendo || ventanaCerrada
   // Sin respuesta del equipo en 24 h, el bot vuelve solo (database/retorno_automatico_bot.sql).
   const horasRetorno = botAtendiendo ? null : horasParaRetorno(inicioPlazoRetorno(messages, selectedContact?.ai_paused_at))
 
@@ -1435,33 +1439,18 @@ export default function InboxPage() {
               />
 
               {botAtendiendo && (
-                <div className="flex items-start gap-2.5 p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900">
-                  <Bot size={15} className="text-indigo-600 shrink-0 mt-0.5" />
-                  <p>
-                    <strong>El bot está atendiendo esta conversación.</strong>{' '}
-                    Podrás escribir aquí cuando el cliente pida hablar con una persona.
-                  </p>
-                </div>
-              )}
-
-              {ventanaCerrada && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                  <AlertTriangle size={15} className="text-amber-600 shrink-0" />
-                  <p className="flex-1 min-w-[220px]">
-                    <strong>Este cliente no ha escrito en las últimas 24 h.</strong>{' '}
-                    {channelOf(selectedContact) === 'whatsapp'
-                      ? 'WhatsApp solo permite escribirle con una plantilla aprobada, o esperar a que vuelva a escribir.'
-                      : `${CHANNELS[channelOf(selectedContact)].label} no entrega mensajes fuera de esa ventana: espera a que te vuelva a escribir.`}
-                  </p>
-                  {channelOf(selectedContact) === 'whatsapp' && !selectedContact._sinContacto && (
-                    <button
-                      onClick={() => setPlantillaAbierta(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shrink-0"
-                    >
-                      <FileText size={13} className="shrink-0" /> Enviar plantilla
-                    </button>
-                  )}
-                </div>
+                <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-slate-500">
+                  <Bot size={14} className="shrink-0 text-indigo-600" />
+                  El bot está atendiendo esta conversación.
+                  <Link
+                    href={`/dashboard/help?article=${GUIA_MENSAJES_SLUG}`}
+                    title="Cómo funciona Mensajes"
+                    aria-label="Cómo funciona Mensajes"
+                    className="text-slate-400 hover:text-indigo-600 transition-colors"
+                  >
+                    <Info size={14} />
+                  </Link>
+                </p>
               )}
 
               {/* === PREVIEW DE IMAGEN PENDIENTE === */}
@@ -1551,12 +1540,11 @@ export default function InboxPage() {
               )}
 
               {/* === BARRA PRINCIPAL DE INPUT === */}
-              {!botAtendiendo && (
-              <div className="flex items-end gap-2 bg-[#F8FAFC] p-2 rounded-2xl border border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
+              <div className={`flex items-end gap-2 bg-[#F8FAFC] p-2 rounded-2xl border border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all ${inputBloqueado ? 'opacity-60' : ''}`}>
                 {/* Botón adjuntar imagen */}
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
+                  disabled={inputBloqueado || sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
                   className="h-10 w-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                   title="Adjuntar imagen"
                 >
@@ -1566,7 +1554,7 @@ export default function InboxPage() {
                 {/* Botón micrófono */}
                 <button
                   onClick={isRecording ? stopRecording : startRecording}
-                  disabled={sendMessageMutation.isPending || !!pendingImage || !!pendingAudio}
+                  disabled={inputBloqueado || sendMessageMutation.isPending || !!pendingImage || !!pendingAudio}
                   className={`h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
                     isRecording 
                       ? 'bg-red-100 text-red-600 hover:bg-red-200' 
@@ -1583,17 +1571,20 @@ export default function InboxPage() {
                     pendingImage ? 'Imagen lista — pulsa enviar' :
                     pendingAudio ? 'Audio listo — pulsa enviar' :
                     isRecording ? 'Grabando audio...' :
+                    botAtendiendo ? 'El bot está respondiendo' :
+                    ventanaCerrada ? 'El cliente no ha escrito en las últimas 24 h' :
                     'Escribe tu respuesta...'
                   }
                   className="flex-1 max-h-32 bg-transparent border-none outline-none px-3 py-2 text-sm text-slate-900 resize-none disabled:opacity-50"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  disabled={sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
+                  disabled={inputBloqueado || sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
                 />
                 <button 
                   onClick={handleSendMessage}
                   disabled={
+                    inputBloqueado ||
                     sendMessageMutation.isPending || 
                     isRecording ||
                     (!newMessage.trim() && !pendingImage && !pendingAudio)
@@ -1608,6 +1599,23 @@ export default function InboxPage() {
                   )}
                 </button>
               </div>
+
+              {ventanaCerrada && (
+                channelOf(selectedContact) === 'whatsapp' && !selectedContact._sinContacto ? (
+                  <p className="px-1 text-xs text-slate-500">
+                    Pasaron más de 24 h desde su último mensaje.{' '}
+                    <button
+                      onClick={() => setPlantillaAbierta(true)}
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      Enviar mensaje con plantilla de Meta
+                    </button>
+                  </p>
+                ) : (
+                  <p className="px-1 text-xs text-slate-500">
+                    Pasaron más de 24 h desde su último mensaje: {CHANNELS[channelOf(selectedContact)].label} solo entrega tu respuesta cuando el cliente vuelva a escribir.
+                  </p>
+                )
               )}
             </div>
           </>
