@@ -17,6 +17,7 @@ import {
   Mic, Image as ImageIcon, Play, Maximize2,
   Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2
 } from 'lucide-react'
+import { tipoArchivoOtro } from '../../../lib/mensajeMedia'
 import Link from 'next/link'
 import {
   CHANNELS, normalizeChannel, channelIdentityLabel, toChannelPlatform, ChannelBadge, ChannelGlyph,
@@ -1280,6 +1281,7 @@ export default function InboxPage() {
                   // Detectar tipo de mensaje para render
                   const msgType = msg.message_type || 'text'
                   const hasMedia = !!msg.media_url
+                  const archivo = tipoArchivoOtro(msgType, msg.media_url, msg.content)
 
                   return (
                     <div key={msg.id} className={`flex flex-col ${isPatient ? 'items-start' : 'items-end'}`}>
@@ -1304,7 +1306,8 @@ export default function InboxPage() {
                             ? 'bg-white text-slate-800 rounded-2xl rounded-tl-sm border border-slate-200' 
                             : 'text-white rounded-2xl rounded-tr-sm'
                         } ${isOptimistic ? 'opacity-70' : 'opacity-100'} transition-opacity duration-300 ${
-                          msgType === 'image' && hasMedia ? 'p-1.5' : 'px-4 py-2.5'
+                          (msgType === 'image' && hasMedia) || archivo === 'video' ? 'p-1.5'
+                            : archivo === 'sticker' ? 'p-1 bg-transparent! border-0! shadow-none!' : 'px-4 py-2.5'
                         }`}
                         style={!isPatient ? { backgroundColor: accentColor } : {}}
                       >
@@ -1365,6 +1368,34 @@ export default function InboxPage() {
                               </p>
                             )}
                           </div>
+                        ) :
+
+                        archivo === 'sticker' ? (
+                          <img src={msg.media_url!} alt="Sticker" className="w-32 h-32 object-contain" loading="lazy" />
+                        ) :
+
+                        archivo === 'video' ? (
+                          <div>
+                            <video src={msg.media_url!} controls preload="metadata" className="rounded-xl max-w-full max-h-[300px]" />
+                            {msg.media_caption && (
+                              <p className={`px-2.5 py-1.5 text-[13px] leading-relaxed ${isPatient ? 'text-slate-700' : 'text-white/95'}`}>
+                                {msg.media_caption}
+                              </p>
+                            )}
+                          </div>
+                        ) :
+
+                        archivo === 'documento' ? (
+                          <a
+                            href={msg.media_url!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 hover:underline"
+                          >
+                            <FileText size={18} className="shrink-0" />
+                            <span className="truncate">{msg.media_caption || 'Documento'}</span>
+                            <Download size={14} className="shrink-0 opacity-60" />
+                          </a>
                         ) :
 
                         /* === TEXT (default) === */
