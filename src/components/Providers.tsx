@@ -36,7 +36,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             fontWeight: '600',
           },
           success: {
-            style: { background: '#10b981' }, // emerald-500
+            // Mismo color que la sidebar; el verde queda solo en el icono.
+            style: { background: 'var(--ia-theme)' },
           },
           error: {
             style: { background: '#ef4444' }, // red-500

@@ -62,6 +62,7 @@ export async function GET() {
       campaigns: campaigns.data ?? [],
       tags: tags.data ?? [],
       whatsapp_connected: !!creds,
+      waba_id: creds?.wabaId ?? null,
     })
   } catch (e) {
     return json(500, { success: false, error: errorMessage(e, 'No se pudieron cargar las campañas') })

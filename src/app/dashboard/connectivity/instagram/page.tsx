@@ -250,7 +250,6 @@ export default function InstagramConnectPage() {
       <PageHeader
         back={{ href: '/dashboard/connectivity', label: 'Conectividad' }}
         title="Conectar Instagram Direct"
-        description="Permite que tu asistente de IA responda los mensajes directos de tu cuenta de Instagram."
         actions={
           <button
             onClick={() => setShowDiag(v => !v)}

@@ -147,7 +147,6 @@ export default function OptOutsPage() {
     <div className="pb-20">
       <PageHeader
         title="Usuarios opted-out"
-        description="Contactos que pidieron baja vía WhatsApp. Por política de Meta NO se les puede enviar mensajes ni siquiera plantillas. Si un usuario te contacta y pide volver, puedes reactivarlo manualmente."
       />
 
       <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">

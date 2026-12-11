@@ -206,7 +206,6 @@ export default function DatosFiscalesPage() {
       <PageHeader
         eyebrow="FACTURACIÓN"
         title="Datos fiscales"
-        description="Captura tus datos fiscales para recibir CFDIs (facturas electrónicas) por tus pagos."
       />
 
       <div className="mb-6 bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-start gap-3">

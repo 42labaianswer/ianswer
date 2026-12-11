@@ -100,7 +100,6 @@ function SettingsContent() {
 
       <PageHeader
         title="Configuración"
-        description="Gestiona tu perfil, suscripción, horarios y agendas."
       />
 
       {/* TARJETA DE SUSCRIPCIÓN — @container: se acomoda al ancho real del

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildTemplateMessage, renderTemplateText, templateParamsError, templateVars, toCampaignTemplate,
+  whatsappManagerTemplatesUrl,
   type MetaTemplate,
 } from './campaigns'
 
@@ -117,5 +118,18 @@ describe('renderTemplateText', () => {
     const t = toCampaignTemplate(promo)
     expect(renderTemplateText(t, { header: { 1: 'Ana' }, body: { 1: '20%', 2: 'viernes' } }))
       .toBe('Hola Ana\n\nTenemos 20% de descuento hasta el viernes. 20% en todo.\n\nResponde BAJA para no recibir más')
+  })
+})
+
+describe('whatsappManagerTemplatesUrl', () => {
+  it('abre el WABA de la empresa', () => {
+    expect(whatsappManagerTemplatesUrl('1692751908857929')).toBe(
+      'https://business.facebook.com/latest/whatsapp_manager/message_templates?asset_id=1692751908857929',
+    )
+  })
+
+  it('sin WABA deja que Meta elija la cuenta', () => {
+    expect(whatsappManagerTemplatesUrl(null)).toBe('https://business.facebook.com/latest/whatsapp_manager/message_templates')
+    expect(whatsappManagerTemplatesUrl()).toBe('https://business.facebook.com/latest/whatsapp_manager/message_templates')
   })
 })

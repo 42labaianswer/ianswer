@@ -70,6 +70,21 @@ export function recentConversations(messages: MessageRow[], limit = 3): Conversa
   return out
 }
 
+/**
+ * external_id de los últimos clientes que escribieron, del más reciente al más
+ * antiguo y sin repetir. Solo cuentan los mensajes del cliente, no las
+ * respuestas del bot o del equipo. `messages` debe venir del más nuevo al más viejo.
+ */
+export function lastClientSenders(messages: MessageRow[], limit = 3): string[] {
+  const out: string[] = []
+  for (const m of messages) {
+    if (m.sender !== 'patient' || !m.patient_id || out.includes(m.patient_id)) continue
+    out.push(m.patient_id)
+    if (out.length >= limit) break
+  }
+  return out
+}
+
 /** Fecha local como AAAA-MM-DD (así guarda la base appointment_date). */
 export function ymd(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0')

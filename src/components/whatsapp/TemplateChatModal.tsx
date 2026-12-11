@@ -11,10 +11,10 @@ import toast from 'react-hot-toast'
 import { AlertCircle, FileText, Image as ImageIcon, Loader2, Lock, Send, X } from 'lucide-react'
 import { useCampaignsLocked } from '../../hooks/useCampaignAccess'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
-import { fillVars, templateParamsError, type CampaignTemplate, type TemplateParams } from '../../lib/campaigns'
+import { fillVars, templateParamsError, whatsappManagerTemplatesUrl, type CampaignTemplate, type TemplateParams } from '../../lib/campaigns'
 
 interface Usage { used: number; limit: number; remaining: number }
-interface TemplatesResponse { whatsapp_connected: boolean; templates: CampaignTemplate[]; usage: Usage }
+interface TemplatesResponse { whatsapp_connected: boolean; waba_id: string | null; templates: CampaignTemplate[]; usage: Usage }
 
 type Categoria = 'todas' | 'MARKETING' | 'UTILITY'
 const CATEGORIAS: { key: Categoria; label: string }[] = [
@@ -163,7 +163,7 @@ export default function TemplateChatModal({ contactId, contactName, onClose, onS
               ) : templates.length === 0 ? (
                 <p className="text-sm text-slate-600">
                   No tienes plantillas aprobadas. Créalas en{' '}
-                  <a href="https://business.facebook.com/wa/manage/message-templates/" target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                  <a href={whatsappManagerTemplatesUrl(data.waba_id)} target="_blank" rel="noopener noreferrer" className="font-bold underline">
                     WhatsApp Manager de Meta
                   </a>{' '}
                   con la categoría Marketing o Utilidad y espera a que las aprueben.

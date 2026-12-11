@@ -61,7 +61,7 @@ export async function companyHasFeature(supabase: ServerSupabase, companyId: str
   return (data as { features?: Record<string, unknown> } | null)?.features?.[flag] === true
 }
 
-export const ADDON_REQUIRED_ERROR = 'Esta función es un complemento. Actívalo en Extras para usarla.'
+export const ADDON_REQUIRED_ERROR = 'Esta función es un complemento. Actívalo en Marketplace para usarla.'
 
 export const INACTIVE_SUBSCRIPTION_ERROR = 'Tu suscripción no está activa. Revisa tu plan en Mi Plan.'
 

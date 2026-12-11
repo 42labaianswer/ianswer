@@ -86,8 +86,8 @@ export default function NotificationsWidget() {
 
         // Los mensajes nuevos ya tienen su propio aviso (ver abajo).
         if (newNotif.type !== 'new_message') toast.custom(() => (
-          <div className={`flex items-start gap-3 p-4 rounded-2xl shadow-2xl ring-1 ring-black/10 text-white animate-in slide-in-from-top-2 max-w-sm w-full ${toastTone(newNotif.type)}`}>
-            <div className="p-2 rounded-full mt-0.5 bg-white/20 text-white shrink-0">
+          <div className={`flex items-start gap-3 p-4 rounded-2xl shadow-2xl ring-1 ring-white/10 text-white animate-in slide-in-from-top-2 max-w-sm w-full bg-(--ia-theme)`}>
+            <div className={`p-2 rounded-full mt-0.5 bg-white/10 shrink-0 ${toastIconTone(newNotif.type)}`}>
               <NotifIcon type={newNotif.type} size={16} />
             </div>
             <div className="min-w-0">
@@ -140,9 +140,9 @@ export default function NotificationsWidget() {
           <button
             type="button"
             onClick={() => { toast.dismiss(t.id); router.push(destino) }}
-            className="flex items-start gap-3 bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-2xl shadow-2xl ring-1 ring-black/10 animate-in slide-in-from-top-2 text-left max-w-sm w-full transition-colors"
+            className="flex items-start gap-3 bg-(--ia-theme) hover:brightness-125 text-white p-4 rounded-2xl shadow-2xl ring-1 ring-white/10 animate-in slide-in-from-top-2 text-left max-w-sm w-full transition"
           >
-            <div className="p-2 rounded-full mt-0.5 bg-white/20 text-white shrink-0">
+            <div className="p-2 rounded-full mt-0.5 bg-white/10 text-emerald-400 shrink-0">
               <MessageSquare size={16} />
             </div>
             <div className="min-w-0">
@@ -287,12 +287,13 @@ function notifTone(type: string): string {
   return 'bg-blue-100 text-blue-600'
 }
 
-// Fondo sólido para los toasts: sobre el dashboard blanco uno blanco no se ve.
-function toastTone(type: string): string {
-  if (type === 'human_request') return 'bg-rose-600'
-  if (type === 'usage_100') return 'bg-red-600'
-  if (type === 'usage_80') return 'bg-amber-500'
-  return 'bg-blue-600'
+// Los toasts llevan el color de la sidebar; el tipo de aviso se distingue por
+// el color del icono.
+function toastIconTone(type: string): string {
+  if (type === 'human_request') return 'text-rose-400'
+  if (type === 'usage_100') return 'text-red-400'
+  if (type === 'usage_80') return 'text-amber-400'
+  return 'text-blue-400'
 }
 
 function NotifIcon({ type, size }: { type: string; size: number }) {

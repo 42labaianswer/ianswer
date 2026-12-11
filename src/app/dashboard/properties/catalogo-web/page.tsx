@@ -105,7 +105,6 @@ export default function CatalogoWebConfigPage() {
         <PageHeader
           eyebrow="CATÁLOGO WEB"
           title="Directorio Público"
-          description="Una página whitelabel con todo tu inventario para compartir en redes y campañas."
         />
 
         <div className="mx-auto max-w-2xl mt-12">
@@ -207,7 +206,6 @@ export default function CatalogoWebConfigPage() {
       <PageHeader
         eyebrow="CATÁLOGO WEB"
         title="Configuración del directorio público"
-        description="Personaliza cómo se ve tu catálogo público y dónde vive tu link."
         actions={
           publicUrl ? (
             <a

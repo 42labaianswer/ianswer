@@ -217,7 +217,6 @@ export default function WhatsAppConnectPage() {
     <div className="pb-20 max-w-4xl mx-auto">
       <PageHeader
         title="WhatsApp Business"
-        description="Conecta tu número de WhatsApp Business para que el agente IA responda automáticamente a tus clientes."
       />
 
       {!config?.business_phone_id ? (

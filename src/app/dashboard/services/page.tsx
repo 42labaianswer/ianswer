@@ -145,7 +145,6 @@ export default function ServicesCatalogPage() {
       <PageHeader
         eyebrow="CATÁLOGO"
         title="Servicios"
-        description="Define los servicios que ofreces. Después puedes asignar quién atiende cada uno desde el perfil de cada miembro del equipo."
         actions={
           <button
             type="button"

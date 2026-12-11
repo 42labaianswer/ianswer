@@ -42,9 +42,9 @@ export async function GET() {
       getCampaignUsage(admin, companyId),
       getWhatsAppCredentials(admin, companyId),
     ])
-    if (!creds) return json(200, { success: true, whatsapp_connected: false, templates: [], usage })
+    if (!creds) return json(200, { success: true, whatsapp_connected: false, waba_id: null, templates: [], usage })
     const templates = await listApprovedTemplates(creds, CATEGORIAS)
-    return json(200, { success: true, whatsapp_connected: true, templates, usage })
+    return json(200, { success: true, whatsapp_connected: true, waba_id: creds.wabaId ?? null, templates, usage })
   } catch (e) {
     return json(500, { success: false, error: errorMessage(e, 'No se pudieron cargar las plantillas') })
   }

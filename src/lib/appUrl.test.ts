@@ -27,7 +27,19 @@ describe('getAppBaseUrl', () => {
 
   it('en producción nunca devuelve localhost', () => {
     setEnv({ VERCEL_ENV: 'production', NEXT_PUBLIC_BASE_URL: 'http://localhost:3000' })
-    expect(getAppBaseUrl()).toBe('https://ianswer.pro')
+    expect(getAppBaseUrl()).toBe('https://www.ianswer.pro')
+  })
+
+  it('en producción nunca devuelve un dominio *.vercel.app (cae en el login de Vercel)', () => {
+    setEnv({ VERCEL_ENV: 'production', NEXT_PUBLIC_BASE_URL: 'https://ianswerpro-abc123.vercel.app', NEXT_PUBLIC_SITE_URL: 'https://www.ianswer.pro/' })
+    expect(getAppBaseUrl()).toBe('https://www.ianswer.pro')
+    setEnv({ VERCEL_ENV: 'production', NEXT_PUBLIC_SITE_URL: 'https://ianswerpro.vercel.app/' })
+    expect(getAppBaseUrl()).toBe('https://www.ianswer.pro')
+  })
+
+  it('en preview respeta su propio dominio *.vercel.app', () => {
+    setEnv({ VERCEL_ENV: 'preview', NEXT_PUBLIC_SITE_URL: 'https://ianswerpro-git-dev-i-answer.vercel.app/' })
+    expect(getAppBaseUrl()).toBe('https://ianswerpro-git-dev-i-answer.vercel.app')
   })
 
   it('fuera de producción acepta localhost y su fallback es localhost', () => {

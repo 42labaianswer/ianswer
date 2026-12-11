@@ -105,7 +105,6 @@ export default function AdminPage() {
       <PageHeader
         eyebrow="MASTER CONTROL"
         title="Panel de Administración"
-        description="Configuración global de la plataforma iAnswer."
       />
 
       {/* Tabs */}

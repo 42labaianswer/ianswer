@@ -702,7 +702,7 @@ export default function OnboardingWizard() {
                 </span>
               </div>
               <p className="text-sm text-slate-500 font-medium mb-6">
-                Los que marques se contratan junto con tu plan en el mismo pago. Los mensuales también tienen tu prueba gratis; los paquetes se cobran al pagar. Puedes agregar más después desde Extras.
+                Los que marques se contratan junto con tu plan en el mismo pago. Los mensuales también tienen tu prueba gratis; los paquetes se cobran al pagar. Puedes agregar más después desde Marketplace.
               </p>
 
               {loadingAddons ? (

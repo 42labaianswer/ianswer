@@ -120,7 +120,7 @@ export default function Sidebar() {
   const lockedItems = visibleItems.filter(isLocked)
 
   const billingItems: MenuItem[] = [
-    { name: 'Extras',     href: '/dashboard/addons',    icon: PackageOpen, show: true },
+    { name: 'Marketplace', href: '/dashboard/addons',    icon: PackageOpen, show: true },
     { name: 'Mi Plan',    href: '/dashboard/plans',     icon: CreditCard,  show: true }
   ]
 

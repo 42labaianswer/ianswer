@@ -120,7 +120,6 @@ export default function TemplatesPage() {
       {/* Header */}
       <PageHeader
         title="Plantillas"
-        description="Elige la plantilla que mejor describe tu negocio."
       />
 
       {/* Info banner — estilo limpio sin gradient */}

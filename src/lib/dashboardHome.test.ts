@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  avatarColor, greeting, greetingName, gridHours, initials, isActiveAppointment, recentConversations,
+  avatarColor, greeting, greetingName, gridHours, initials, isActiveAppointment, lastClientSenders, recentConversations,
   startsIn, timeAgo, upcomingAppointments, weekDays, ymd, type AppointmentRow,
 } from './dashboardHome'
 
@@ -51,6 +51,23 @@ describe('recentConversations', () => {
       { patientId: 'b', lastMessage: 'Listo', lastAt: '1', waitingReply: false },
     ])
     expect(recentConversations(rows, 1)).toHaveLength(1)
+  })
+})
+
+describe('lastClientSenders', () => {
+  it('solo mensajes del cliente, sin repetir, del más reciente al más viejo', () => {
+    const rows = [
+      { patient_id: 'a', content: 'respuesta', sender: 'admin', created_at: '6' },
+      { patient_id: 'b', content: 'Hola', sender: 'patient', created_at: '5' },
+      { patient_id: 'b', content: 'otra vez', sender: 'patient', created_at: '4' },
+      { patient_id: 'c', content: 'bot', sender: 'asistente', created_at: '3' },
+      { patient_id: null, content: 'x', sender: 'patient', created_at: '2' },
+      { patient_id: 'd', content: 'Buenas', sender: 'patient', created_at: '1' },
+      { patient_id: 'a', content: 'Quiero pedir', sender: 'patient', created_at: '0' },
+      { patient_id: 'e', content: 'tarde', sender: 'patient', created_at: '-1' },
+    ]
+    expect(lastClientSenders(rows)).toEqual(['b', 'd', 'a'])
+    expect(lastClientSenders(rows, 1)).toEqual(['b'])
   })
 })
 

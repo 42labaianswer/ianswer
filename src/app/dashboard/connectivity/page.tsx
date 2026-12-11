@@ -127,7 +127,6 @@ export default function ConnectivityPage() {
     <div className="animate-in fade-in duration-500 pb-12">
       <PageHeader
         title="Conectividad"
-        description="Gestiona las integraciones y Sandboxes de tus canales de comunicación."
         actions={
           <div className="text-right">
             <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Canales</p>

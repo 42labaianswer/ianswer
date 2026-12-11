@@ -21,6 +21,22 @@ export function mezclarAMonoInt16(canales: Float32Array[]): Int16Array {
   return mono
 }
 
+/**
+ * Por debajo de este pico (~ -50 dBFS) la grabación se considera muda: un
+ * micrófono real abierto capta al menos ruido de fondo por encima de esto.
+ */
+export const PICO_MINIMO_AUDIO = 0.003
+
+/** Pico de volumen en [0, 1]. Una grabación con el micrófono silenciado o equivocado da 0 o casi 0. */
+export function picoDeVolumen(mono: Int16Array): number {
+  let pico = 0
+  for (const s of mono) {
+    const a = Math.abs(s)
+    if (a > pico) pico = a
+  }
+  return pico / 0x7fff
+}
+
 /** Codifica muestras mono de 16 bits a MP3. lamejs se carga aparte, bajo demanda. */
 export async function codificarMp3(mono: Int16Array, sampleRate: number): Promise<Blob> {
   const { Mp3Encoder } = await import('@breezystack/lamejs')
@@ -36,7 +52,7 @@ export async function codificarMp3(mono: Int16Array, sampleRate: number): Promis
 }
 
 /** Decodifica cualquier audio que entienda el navegador y lo convierte a MP3. */
-export async function audioAMp3(datos: ArrayBuffer): Promise<{ mp3: Blob; duracion: number }> {
+export async function audioAMp3(datos: ArrayBuffer): Promise<{ mp3: Blob; duracion: number; pico: number }> {
   const ctx = new AudioContext({ sampleRate: MP3_SAMPLE_RATE })
   let audio: AudioBuffer
   try {
@@ -45,8 +61,9 @@ export async function audioAMp3(datos: ArrayBuffer): Promise<{ mp3: Blob; duraci
     void ctx.close()
   }
   const canales = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i))
-  const mp3 = await codificarMp3(mezclarAMonoInt16(canales), audio.sampleRate)
-  return { mp3, duracion: audio.length / audio.sampleRate }
+  const mono = mezclarAMonoInt16(canales)
+  const mp3 = await codificarMp3(mono, audio.sampleRate)
+  return { mp3, duracion: audio.length / audio.sampleRate, pico: picoDeVolumen(mono) }
 }
 
 export async function audioUrlToMp3(url: string): Promise<Blob> {

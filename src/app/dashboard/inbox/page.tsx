@@ -15,8 +15,9 @@ import {
   Sparkles, Flame, CreditCard, Heart, CheckCircle2, FileText,
   Clock, ChevronDown, Bot, UserCog, BellRing, X,
   Mic, Image as ImageIcon, Play, Maximize2,
-  Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2
+  Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2, Info
 } from 'lucide-react'
+import { tipoArchivoOtro } from '../../../lib/mensajeMedia'
 import Link from 'next/link'
 import {
   CHANNELS, normalizeChannel, channelIdentityLabel, toChannelPlatform, ChannelBadge, ChannelGlyph,
@@ -24,10 +25,18 @@ import {
 } from '../../../components/ChannelBadge'
 import IAnswerLoader from '../../../components/IAnswerLoader'
 import TemplateChatModal from '../../../components/whatsapp/TemplateChatModal'
-import { audioAMp3, audioUrlToMp3, descargarBlob, nombreAudioMp3 } from '../../../lib/audioToMp3'
+import MicrofonoDialog, { type ModoMicrofono } from '../../../components/MicrofonoDialog'
+import { abrirMicrofono, esPermisoDenegado, estadoPermisoMicrofono, guardarMicrofono, vigilarSilencio } from '../../../lib/microfono'
+
+// Si en este tiempo no entra nada de sonido, el micrófono está mudo y se ofrece elegir otro.
+const SEGUNDOS_SIN_SONIDO = 2.5
+import { PICO_MINIMO_AUDIO, audioAMp3, audioUrlToMp3, descargarBlob, nombreAudioMp3 } from '../../../lib/audioToMp3'
 import { setChatAbierto } from '../../../lib/mensajeEntrante'
 import { estadoVentana, ultimoMensajeDelCliente } from '../../../lib/ventana24h'
 import { HORAS_RETORNO_BOT, horasParaRetorno, inicioPlazoRetorno } from '../../../lib/retornoBot'
+
+// Artículo del centro de ayuda (database/help_guia_mensajes.sql).
+const GUIA_MENSAJES_SLUG = 'guia-mensajes'
 
 type ActiveChat = { ids: Set<string>; channels: Record<string, ChannelKey>; lastAt: Record<string, string> }
 
@@ -439,6 +448,8 @@ export default function InboxPage() {
   const recordingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const recordingStreamRef = useRef<MediaStream | null>(null)
   const descartarGrabacionRef = useRef(false)
+  const detenerVigilanciaRef = useRef<(() => void) | null>(null)
+  const [dialogoMicrofono, setDialogoMicrofono] = useState<{ modo: ModoMicrofono; microfono?: string } | null>(null)
 
   // Subir archivo a Supabase Storage (devuelve URL pública)
   const uploadToStorage = async (file: Blob, ext: string, folder: 'audio' | 'image'): Promise<string> => {
@@ -480,9 +491,17 @@ export default function InboxPage() {
 
   // Grabación de audio con MediaRecorder
   const startRecording = async () => {
+    const permiso = await estadoPermisoMicrofono()
+    if (permiso === 'prompt') return setDialogoMicrofono({ modo: 'permiso' })
+    if (permiso === 'denied') return setDialogoMicrofono({ modo: 'bloqueado' })
+    await iniciarGrabacion()
+  }
+
+  const iniciarGrabacion = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await abrirMicrofono()
       recordingStreamRef.current = stream
+      const microfono = stream.getAudioTracks()[0]?.label || ''
       // Se graba en lo que soporte el navegador y al terminar se convierte a MP3:
       // el MP4 fragmentado que genera Chrome no lo abren varios reproductores, y
       // MP3 lo aceptan WhatsApp, Messenger, Instagram y cualquier equipo.
@@ -503,13 +522,19 @@ export default function InboxPage() {
         const grabacion = new Blob(audioChunksRef.current, { type: recorder.mimeType })
         let blob: Blob
         let duration: number
+        let pico: number
         try {
-          const { mp3, duracion } = await audioAMp3(await grabacion.arrayBuffer())
-          blob = mp3
-          duration = Math.round(duracion)
+          const convertido = await audioAMp3(await grabacion.arrayBuffer())
+          blob = convertido.mp3
+          duration = Math.round(convertido.duracion)
+          pico = convertido.pico
         } catch (e) {
           console.error(e)
           toast.error('No se pudo procesar el audio. Intenta grabarlo de nuevo.')
+          return
+        }
+        if (pico < PICO_MINIMO_AUDIO) {
+          setDialogoMicrofono({ modo: 'mudo', microfono })
           return
         }
         setPendingAudio({ blob, duration: Math.max(1, duration), preview: URL.createObjectURL(blob) })
@@ -522,21 +547,38 @@ export default function InboxPage() {
       recordingTimerRef.current = setInterval(() => {
         setRecordingDuration(d => d + 1)
       }, 1000)
+      // stopRecording no sirve aquí: lee isRecording del render en que empezó la grabación.
+      detenerVigilanciaRef.current = vigilarSilencio(stream, PICO_MINIMO_AUDIO, SEGUNDOS_SIN_SONIDO * 1000, () => {
+        descartarGrabacionRef.current = true
+        detenerGrabacion()
+        setDialogoMicrofono({ modo: 'mudo', microfono })
+      })
     } catch (err) {
       console.error(err)
-      toast.error('No se pudo acceder al micrófono. Permite el acceso e intenta de nuevo.')
+      if (esPermisoDenegado(err)) setDialogoMicrofono({ modo: 'bloqueado' })
+      else toast.error('No se pudo abrir el micrófono.')
+    }
+  }
+
+  const elegirMicrofono = (deviceId: string) => {
+    guardarMicrofono(deviceId)
+    setDialogoMicrofono(null)
+    toast.success('Micrófono cambiado. Graba de nuevo.')
+  }
+
+  const detenerGrabacion = () => {
+    detenerVigilanciaRef.current?.()
+    detenerVigilanciaRef.current = null
+    if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop()
+    setIsRecording(false)
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current)
+      recordingTimerRef.current = null
     }
   }
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop()
-      setIsRecording(false)
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current)
-        recordingTimerRef.current = null
-      }
-    }
+    if (mediaRecorderRef.current && isRecording) detenerGrabacion()
   }
 
   const cancelRecording = () => {
@@ -553,6 +595,7 @@ export default function InboxPage() {
     return () => {
       // cleanup al desmontar
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current)
+      detenerVigilanciaRef.current?.()
       recordingStreamRef.current?.getTracks().forEach(t => t.stop())
       if (pendingAudio) URL.revokeObjectURL(pendingAudio.preview)
     }
@@ -675,6 +718,7 @@ export default function InboxPage() {
   const ventanaCerrada = !!selectedContact && messagesLoaded && !ventana.abierta
   // El humano solo escribe cuando el bot le pasó la conversación (ai_active = false).
   const botAtendiendo = !!selectedContact && selectedContact.ai_active !== false
+  const inputBloqueado = botAtendiendo || ventanaCerrada
   // Sin respuesta del equipo en 24 h, el bot vuelve solo (database/retorno_automatico_bot.sql).
   const horasRetorno = botAtendiendo ? null : horasParaRetorno(inicioPlazoRetorno(messages, selectedContact?.ai_paused_at))
 
@@ -731,7 +775,7 @@ export default function InboxPage() {
 
   if (isPageLoading) {
     return (
-      <div className="h-[calc(100vh-120px)] flex items-center justify-center bg-white rounded-3xl border border-slate-200 mt-8">
+      <div className="h-full flex items-center justify-center bg-white">
         <IAnswerLoader size={40} label="Cargando bandeja..." />
       </div>
     )
@@ -808,7 +852,7 @@ export default function InboxPage() {
   )
 
   return (
-    <div className="h-[calc(100vh-120px)] flex bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden text-slate-900 mt-8 animate-in fade-in duration-500">
+    <div className="h-full flex bg-white overflow-hidden text-slate-900 animate-in fade-in duration-500">
       
       {/* COLUMNA 1: Filtros y Funnels */}
       <div className="w-64 bg-slate-50 border-r border-slate-200 flex flex-col py-4 hidden lg:flex">
@@ -976,12 +1020,8 @@ export default function InboxPage() {
               {connectedChannels.length <= 1 && <span>Nuevo chat</span>}
             </button>
           </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              {channelFilter !== 'all' && <ChannelBadge channel={channelFilter} />}
-              Filtro: {activeFilter === 'all' ? 'Todos' : funnels[activeFilter]?.name}
-            </span>
-            {attentionOnly && (
+          {attentionOnly && (
+            <div className="flex items-center text-sm">
               <button
                 type="button"
                 onClick={() => setAttentionOnly(false)}
@@ -990,8 +1030,8 @@ export default function InboxPage() {
               >
                 <BellRing size={12} /> Requieren atención <X size={12} />
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto">
@@ -1245,6 +1285,7 @@ export default function InboxPage() {
                   // Detectar tipo de mensaje para render
                   const msgType = msg.message_type || 'text'
                   const hasMedia = !!msg.media_url
+                  const archivo = tipoArchivoOtro(msgType, msg.media_url, msg.content)
 
                   return (
                     <div key={msg.id} className={`flex flex-col ${isPatient ? 'items-start' : 'items-end'}`}>
@@ -1269,7 +1310,8 @@ export default function InboxPage() {
                             ? 'bg-white text-slate-800 rounded-2xl rounded-tl-sm border border-slate-200' 
                             : 'text-white rounded-2xl rounded-tr-sm'
                         } ${isOptimistic ? 'opacity-70' : 'opacity-100'} transition-opacity duration-300 ${
-                          msgType === 'image' && hasMedia ? 'p-1.5' : 'px-4 py-2.5'
+                          (msgType === 'image' && hasMedia) || archivo === 'video' ? 'p-1.5'
+                            : archivo === 'sticker' ? 'p-1 bg-transparent! border-0! shadow-none!' : 'px-4 py-2.5'
                         }`}
                         style={!isPatient ? { backgroundColor: accentColor } : {}}
                       >
@@ -1332,6 +1374,34 @@ export default function InboxPage() {
                           </div>
                         ) :
 
+                        archivo === 'sticker' ? (
+                          <img src={msg.media_url!} alt="Sticker" className="w-32 h-32 object-contain" loading="lazy" />
+                        ) :
+
+                        archivo === 'video' ? (
+                          <div>
+                            <video src={msg.media_url!} controls preload="metadata" className="rounded-xl max-w-full max-h-[300px]" />
+                            {msg.media_caption && (
+                              <p className={`px-2.5 py-1.5 text-[13px] leading-relaxed ${isPatient ? 'text-slate-700' : 'text-white/95'}`}>
+                                {msg.media_caption}
+                              </p>
+                            )}
+                          </div>
+                        ) :
+
+                        archivo === 'documento' ? (
+                          <a
+                            href={msg.media_url!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 hover:underline"
+                          >
+                            <FileText size={18} className="shrink-0" />
+                            <span className="truncate">{msg.media_caption || 'Documento'}</span>
+                            <Download size={14} className="shrink-0 opacity-60" />
+                          </a>
+                        ) :
+
                         /* === TEXT (default) === */
                         (
                           <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
@@ -1369,33 +1439,18 @@ export default function InboxPage() {
               />
 
               {botAtendiendo && (
-                <div className="flex items-start gap-2.5 p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-900">
-                  <Bot size={15} className="text-indigo-600 shrink-0 mt-0.5" />
-                  <p>
-                    <strong>El bot está atendiendo esta conversación.</strong>{' '}
-                    Podrás escribir aquí cuando el cliente pida hablar con una persona.
-                  </p>
-                </div>
-              )}
-
-              {ventanaCerrada && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
-                  <AlertTriangle size={15} className="text-amber-600 shrink-0" />
-                  <p className="flex-1 min-w-[220px]">
-                    <strong>Este cliente no ha escrito en las últimas 24 h.</strong>{' '}
-                    {channelOf(selectedContact) === 'whatsapp'
-                      ? 'WhatsApp solo permite escribirle con una plantilla aprobada, o esperar a que vuelva a escribir.'
-                      : `${CHANNELS[channelOf(selectedContact)].label} no entrega mensajes fuera de esa ventana: espera a que te vuelva a escribir.`}
-                  </p>
-                  {channelOf(selectedContact) === 'whatsapp' && !selectedContact._sinContacto && (
-                    <button
-                      onClick={() => setPlantillaAbierta(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shrink-0"
-                    >
-                      <FileText size={13} className="shrink-0" /> Enviar plantilla
-                    </button>
-                  )}
-                </div>
+                <p className="flex items-center gap-1.5 px-1 text-xs font-medium text-slate-500">
+                  <Bot size={14} className="shrink-0 text-indigo-600" />
+                  El bot está atendiendo esta conversación.
+                  <Link
+                    href={`/dashboard/help?article=${GUIA_MENSAJES_SLUG}`}
+                    title="Cómo funciona Mensajes"
+                    aria-label="Cómo funciona Mensajes"
+                    className="text-slate-400 hover:text-indigo-600 transition-colors"
+                  >
+                    <Info size={14} />
+                  </Link>
+                </p>
               )}
 
               {/* === PREVIEW DE IMAGEN PENDIENTE === */}
@@ -1485,12 +1540,11 @@ export default function InboxPage() {
               )}
 
               {/* === BARRA PRINCIPAL DE INPUT === */}
-              {!botAtendiendo && (
-              <div className="flex items-end gap-2 bg-[#F8FAFC] p-2 rounded-2xl border border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
+              <div className={`flex items-end gap-2 bg-[#F8FAFC] p-2 rounded-2xl border border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all ${inputBloqueado ? 'opacity-60' : ''}`}>
                 {/* Botón adjuntar imagen */}
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
+                  disabled={inputBloqueado || sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
                   className="h-10 w-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                   title="Adjuntar imagen"
                 >
@@ -1500,7 +1554,7 @@ export default function InboxPage() {
                 {/* Botón micrófono */}
                 <button
                   onClick={isRecording ? stopRecording : startRecording}
-                  disabled={sendMessageMutation.isPending || !!pendingImage || !!pendingAudio}
+                  disabled={inputBloqueado || sendMessageMutation.isPending || !!pendingImage || !!pendingAudio}
                   className={`h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
                     isRecording 
                       ? 'bg-red-100 text-red-600 hover:bg-red-200' 
@@ -1517,17 +1571,20 @@ export default function InboxPage() {
                     pendingImage ? 'Imagen lista — pulsa enviar' :
                     pendingAudio ? 'Audio listo — pulsa enviar' :
                     isRecording ? 'Grabando audio...' :
+                    botAtendiendo ? 'El bot está respondiendo' :
+                    ventanaCerrada ? 'El cliente no ha escrito en las últimas 24 h' :
                     'Escribe tu respuesta...'
                   }
                   className="flex-1 max-h-32 bg-transparent border-none outline-none px-3 py-2 text-sm text-slate-900 resize-none disabled:opacity-50"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  disabled={sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
+                  disabled={inputBloqueado || sendMessageMutation.isPending || isRecording || !!pendingImage || !!pendingAudio}
                 />
                 <button 
                   onClick={handleSendMessage}
                   disabled={
+                    inputBloqueado ||
                     sendMessageMutation.isPending || 
                     isRecording ||
                     (!newMessage.trim() && !pendingImage && !pendingAudio)
@@ -1542,6 +1599,23 @@ export default function InboxPage() {
                   )}
                 </button>
               </div>
+
+              {ventanaCerrada && (
+                channelOf(selectedContact) === 'whatsapp' && !selectedContact._sinContacto ? (
+                  <p className="px-1 text-xs text-slate-500">
+                    Pasaron más de 24 h desde su último mensaje.{' '}
+                    <button
+                      onClick={() => setPlantillaAbierta(true)}
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      Enviar mensaje con plantilla de Meta
+                    </button>
+                  </p>
+                ) : (
+                  <p className="px-1 text-xs text-slate-500">
+                    Pasaron más de 24 h desde su último mensaje: {CHANNELS[channelOf(selectedContact)].label} solo entrega tu respuesta cuando el cliente vuelva a escribir.
+                  </p>
+                )
               )}
             </div>
           </>
@@ -1564,6 +1638,16 @@ export default function InboxPage() {
             setPlantillaAbierta(false)
             void queryClient.invalidateQueries({ queryKey: ['messagesData', selectedContact.external_id] })
           }}
+        />
+      )}
+
+      {dialogoMicrofono && (
+        <MicrofonoDialog
+          modo={dialogoMicrofono.modo}
+          microfonoActual={dialogoMicrofono.microfono}
+          onCerrar={() => setDialogoMicrofono(null)}
+          onContinuar={() => { setDialogoMicrofono(null); void iniciarGrabacion() }}
+          onElegir={elegirMicrofono}
         />
       )}
 

@@ -187,7 +187,6 @@ export default function AddonsPage() {
     <div className="pb-20">
       <PageHeader
         title="Marketplace"
-        description="Instala funcionalidades extra para tu negocio. Toca un ícono para ver el detalle."
       />
 
       {/* Banner admin */}

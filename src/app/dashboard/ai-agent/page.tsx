@@ -393,7 +393,6 @@ FALLOS: Si hay un error técnico di: "${member.ai_fallback_message}"
     <div className="pb-12 animate-in fade-in duration-500">
       <PageHeader
         title="Agente IA"
-        description="Configura la personalidad y el entrenamiento de tu inteligencia artificial."
         actions={
           team.length > 1 && selectedMember && agentMode === 'per_staff' ? (
             <div className="relative z-20 w-full sm:w-auto">
