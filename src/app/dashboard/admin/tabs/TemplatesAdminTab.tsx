@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../../../lib/supabase'
 import toast from 'react-hot-toast'
 import {
-  Layers, Plus, Save, Loader2, Copy, Trash2, Sparkles,
+  Plus, Save, Loader2, Copy, Trash2, Sparkles,
   Stethoscope, Home, Utensils, Megaphone, ChevronRight, X,
   Dumbbell, Scale, Briefcase, ShoppingBag, Wrench, Camera,
   GraduationCap, Heart, Pizza, Car, Plane
@@ -189,17 +189,9 @@ export default function TemplatesAdminTab() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-slate-900 text-white rounded-xl flex items-center justify-center">
-            <Layers size={18} />
-          </div>
-          <div>
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">Industrias</h2>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Define industrias verticales. Cada industria configura UI, módulos, flujos y prompts.
-            </p>
-          </div>
-        </div>
+        <p className="text-sm text-slate-500 font-medium">
+          Define industrias verticales. Cada industria configura UI, módulos, flujos y prompts.
+        </p>
         <button
           type="button"
           onClick={() => {

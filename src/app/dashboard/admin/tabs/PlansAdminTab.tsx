@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../../../lib/supabase'
 import toast from 'react-hot-toast'
 import {
-  CreditCard, Save, Loader2, Sparkles, Zap, Crown,
+  Save, Loader2, Sparkles, Zap, Crown,
   ExternalLink, AlertCircle, TrendingUp
 } from 'lucide-react'
 import IAnswerLoader from '../../../../components/IAnswerLoader'
@@ -135,17 +135,9 @@ export default function PlansAdminTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 bg-slate-900 text-white rounded-xl flex items-center justify-center">
-          <CreditCard size={18} />
-        </div>
-        <div>
-          <h2 className="text-xl font-black text-slate-900 tracking-tight">Planes</h2>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Edita capacidades, precios y features de los 3 planes Start / Growth / Scale.
-          </p>
-        </div>
-      </div>
+      <p className="text-sm text-slate-500 font-medium">
+        Edita capacidades, precios y features de cada plan.
+      </p>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {plans.map(plan => {

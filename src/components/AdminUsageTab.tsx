@@ -8,7 +8,7 @@
 // ----------------------------------------------------------------------------
 
 import { useQuery } from '@tanstack/react-query'
-import { BarChart3, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { meterState, type MeterLevel, type UsageMetric } from '../lib/usageSummary'
@@ -69,15 +69,7 @@ export default function AdminUsageTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-          <BarChart3 size={17} />
-        </div>
-        <div>
-          <h2 className="text-lg font-black text-slate-900">Consumo por cliente</h2>
-          <p className="text-xs text-slate-500">Periodo de cobro actual de cada cliente</p>
-        </div>
-      </div>
+      <p className="text-sm text-slate-500 font-medium">Consumo de cada cliente en su periodo de cobro actual.</p>
 
       <div className="relative">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

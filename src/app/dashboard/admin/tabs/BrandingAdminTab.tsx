@@ -71,11 +71,6 @@ export default function BrandingAdminTab() {
 
   return (
     <section className="animate-in fade-in slide-in-from-right-4 duration-300">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-          <ImageIcon className="text-blue-600" /> Configuraciones Generales
-        </h2>
-      </div>
       
       <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8">
         <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">

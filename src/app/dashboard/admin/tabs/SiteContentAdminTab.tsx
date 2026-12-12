@@ -36,8 +36,7 @@ export default function SiteContentAdminTab() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-black text-slate-900 tracking-tight">Contenido del sitio público</h2>
-        <p className="text-sm text-slate-500 font-medium mt-1">
+        <p className="text-sm text-slate-500 font-medium">
           Edita los textos, features, industrias, testimonios y FAQs que aparecen en iAnswer.pro
         </p>
       </div>

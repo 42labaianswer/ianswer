@@ -6,7 +6,7 @@ import { supabase } from '../../../../lib/supabase'
 import { useWorkspace } from '../../../../components/WorkspaceContext' 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Scale, FileText, Loader2, Phone, Mail, MapPin, Globe } from 'lucide-react'
+import { FileText, Loader2, Phone, Mail, MapPin, Globe } from 'lucide-react'
 import IAnswerLoader from '../../../../components/IAnswerLoader'
 
 const defaultLegal = {
@@ -88,10 +88,7 @@ export default function LegalAdminTab() {
   return (
     <section className="animate-in fade-in slide-in-from-right-4 duration-300">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-          <Scale className="text-slate-800" /> Información Legal y Cumplimiento (Meta)
-        </h2>
-        <p className="text-sm text-slate-500 mt-1 max-w-3xl">Esta información se utilizará para generar automáticamente tu Política de Privacidad y Términos de Servicio requeridos por Facebook Login y normativas internacionales.</p>
+        <p className="text-sm text-slate-500 max-w-3xl">Esta información se utilizará para generar automáticamente tu Política de Privacidad y Términos de Servicio requeridos por Facebook Login y normativas internacionales.</p>
       </div>
       
       <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
