@@ -150,7 +150,7 @@ export default function PublicNavbar({
           </Link>
           <Link
             href="/login?signup=1"
-            className="px-5 py-2.5 text-sm font-black text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 transition-colors"
+            className="px-5 py-2.5 text-sm font-black text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md shadow-brand-600/20 transition-colors"
           >
             Probar gratis
           </Link>
@@ -199,7 +199,7 @@ export default function PublicNavbar({
                 <Link href="/login" className="block w-full px-4 py-3 rounded-xl text-center text-sm font-bold text-stone-700 bg-stone-50 hover:bg-stone-100">
                   Iniciar sesión
                 </Link>
-                <Link href="/login?signup=1" className="block w-full px-4 py-3 rounded-xl text-center text-sm font-black text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20">
+                <Link href="/login?signup=1" className="block w-full px-4 py-3 rounded-xl text-center text-sm font-black text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20">
                   Probar gratis
                 </Link>
               </div>
@@ -247,7 +247,7 @@ function Dropdown({
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-black text-stone-900 group-hover:text-emerald-600 transition-colors">
+                  <p className="text-sm font-black text-stone-900 group-hover:text-brand-600 transition-colors">
                     {item.label}
                   </p>
                   {item.description && (
@@ -261,7 +261,7 @@ function Dropdown({
             {footer && (
               <Link
                 href={footer.href}
-                className="block px-3 py-2.5 mt-1 border-t border-stone-100 text-sm font-black text-emerald-600 hover:bg-emerald-50 rounded-b-xl transition-colors"
+                className="block px-3 py-2.5 mt-1 border-t border-stone-100 text-sm font-black text-brand-600 hover:bg-brand-50 rounded-b-xl transition-colors"
               >
                 {footer.label} →
               </Link>
@@ -300,7 +300,7 @@ function MobileGroup({
       {footer && (
         <Link
           href={footer.href}
-          className="block px-4 py-2 rounded-xl text-xs font-black text-emerald-600 hover:bg-emerald-50"
+          className="block px-4 py-2 rounded-xl text-xs font-black text-brand-600 hover:bg-brand-50"
         >
           {footer.label} →
         </Link>

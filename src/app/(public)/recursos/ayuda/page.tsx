@@ -53,12 +53,12 @@ export default async function HelpCenterPage() {
 
       {/* HERO con buscador */}
       <section className="relative overflow-hidden border-b border-slate-200">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-3xl mx-auto px-4 md:px-8 pt-12 md:pt-24 pb-16 md:pb-20 text-center">
           <Reveal>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full mb-8">
-              <Sparkles size={12} className="text-lime-500" />
+              <Sparkles size={12} className="text-brand-500" />
               <span className="text-[11px] font-bold text-slate-700 tracking-wide uppercase">
                 Centro de Ayuda
               </span>
@@ -83,7 +83,7 @@ export default async function HelpCenterPage() {
               <input
                 type="text"
                 placeholder="Buscar en la documentación..."
-                className="w-full pl-12 pr-5 py-4 bg-white text-slate-900 placeholder:text-slate-400 rounded-2xl font-medium text-sm shadow-lg border border-slate-200 outline-none focus:ring-2 focus:ring-lime-400 focus:border-lime-400 transition-all"
+                className="w-full pl-12 pr-5 py-4 bg-white text-slate-900 placeholder:text-slate-400 rounded-2xl font-medium text-sm shadow-lg border border-slate-200 outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400 transition-all"
               />
             </div>
           </Reveal>
@@ -113,7 +113,7 @@ export default async function HelpCenterPage() {
                 <Reveal key={cat} delay={idxCat * 60}>
                   <div className="bg-white rounded-3xl border border-slate-200 hover:border-slate-300 hover:shadow-md p-7 transition-all hover:-translate-y-1 h-full">
                     <div className="flex items-start gap-3 mb-5">
-                      <div className="p-3 bg-lime-100 text-slate-950 rounded-xl">
+                      <div className="p-3 bg-brand-100 text-slate-950 rounded-xl">
                         <Icon size={22} strokeWidth={2.2} />
                       </div>
                       <div className="flex-1 min-w-0 pt-1">

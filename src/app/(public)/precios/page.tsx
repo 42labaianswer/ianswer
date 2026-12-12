@@ -87,7 +87,7 @@ export default function PreciosPage() {
 
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto px-4 md:px-8 pt-12 md:pt-24 pb-12 md:pb-16 text-center">
           <Reveal>
@@ -120,7 +120,7 @@ export default function PreciosPage() {
               >
                 Anual
                 {yearlyPct > 0 && (
-                  <span className="text-[10px] px-2 py-0.5 bg-lime-400 text-slate-950 rounded-full font-black uppercase tracking-wider">
+                  <span className="text-[10px] px-2 py-0.5 bg-brand-600 text-white rounded-full font-black uppercase tracking-wider">
                     −{yearlyPct}%
                   </span>
                 )}
@@ -177,7 +177,7 @@ export default function PreciosPage() {
           </p>
           {plans.length > 0 && (
             <p className="text-center mt-4">
-              <a href="#comparar" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-950 hover:text-lime-600 transition-colors">
+              <a href="#comparar" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-950 hover:text-brand-600 transition-colors">
                 Ver comparación completa <ArrowDown size={14} />
               </a>
             </p>
@@ -190,7 +190,7 @@ export default function PreciosPage() {
         <section id="comparar" className="scroll-mt-20 max-w-7xl mx-auto px-4 md:px-8 mb-16 md:mb-24">
           <Reveal>
             <div className="text-center max-w-2xl mx-auto mb-10 md:mb-12">
-              <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+              <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
                 Comparativa
               </p>
               <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05]">
@@ -209,7 +209,7 @@ export default function PreciosPage() {
         <div className="max-w-5xl mx-auto px-4 md:px-8">
           <Reveal>
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+              <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
                 Lo que necesitas saber
               </p>
               <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05]">
@@ -227,7 +227,7 @@ export default function PreciosPage() {
               <Reveal key={idx} delay={idx * 80}>
                 <div className="bg-[#FAFAF7] border border-slate-200 rounded-3xl p-7 h-full">
                   <div className="h-11 w-11 mb-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-center">
-                    <item.icon size={20} className="text-lime-600" />
+                    <item.icon size={20} className="text-brand-600" />
                   </div>
                   <h3 className="font-bold text-slate-950 text-lg tracking-tight mb-2">{item.title}</h3>
                   <p className="text-sm text-slate-600 font-normal leading-relaxed">{item.desc}</p>

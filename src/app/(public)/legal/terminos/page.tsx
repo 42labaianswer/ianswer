@@ -53,9 +53,9 @@ export default async function TerminosPage() {
               <p>Al crear una cuenta en {brandName}, aceptas estos términos en su totalidad. Si no estás de acuerdo, no uses el Servicio.</p>
               <p>Adicionalmente, al conectar tu WhatsApp Business al Servicio aceptas también:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
-                <li>Los <a href="https://www.whatsapp.com/legal/business-terms" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">WhatsApp Business Terms of Service</a></li>
-                <li>La <a href="https://business.whatsapp.com/policy" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">WhatsApp Business Messaging Policy</a></li>
-                <li>La <a href="https://www.whatsapp.com/legal/business-policy/" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">WhatsApp Commerce Policy</a></li>
+                <li>Los <a href="https://www.whatsapp.com/legal/business-terms" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">WhatsApp Business Terms of Service</a></li>
+                <li>La <a href="https://business.whatsapp.com/policy" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">WhatsApp Business Messaging Policy</a></li>
+                <li>La <a href="https://www.whatsapp.com/legal/business-policy/" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">WhatsApp Commerce Policy</a></li>
               </ul>
               <p className="mt-3">El incumplimiento de estas políticas puede resultar en suspensión del Servicio sin previo aviso.</p>
             </>
@@ -93,10 +93,10 @@ export default async function TerminosPage() {
           title: '4. Planes y pagos',
           body: (
             <>
-              <p>Los planes y precios están publicados en <a href="/precios" className="text-lime-700 font-bold hover:underline">/precios</a> y pueden cambiar con 30 días de aviso previo.</p>
+              <p>Los planes y precios están publicados en <a href="/precios" className="text-brand-700 font-bold hover:underline">/precios</a> y pueden cambiar con 30 días de aviso previo.</p>
               <p>El cobro es mensual o anual según el plan elegido. Los pagos se procesan vía Stripe.</p>
               <p><strong>Periodo de prueba</strong>: 7 días gratis ingresando un método de pago válido. No se realizará ningún cargo hasta finalizar la prueba gratuita.</p>
-              <p><strong>Cancelación</strong>: puedes cancelar en cualquier momento desde el dashboard o escribiéndonos a <a href={`mailto:${support_email}`} className="text-lime-700 font-bold hover:underline">{support_email}</a>. Efectiva al final del periodo en curso. No hacemos reembolsos parciales.</p>
+              <p><strong>Cancelación</strong>: puedes cancelar en cualquier momento desde el dashboard o escribiéndonos a <a href={`mailto:${support_email}`} className="text-brand-700 font-bold hover:underline">{support_email}</a>. Efectiva al final del periodo en curso. No hacemos reembolsos parciales.</p>
               <p><strong>Suspensión por falta de pago</strong>: tras 3 días sin pago, el Servicio se suspende. Tras 30 días, los datos se archivan. Tras 90 días, los datos pueden ser eliminados.</p>
             </>
           )
@@ -106,7 +106,7 @@ export default async function TerminosPage() {
           title: '5. Uso aceptable',
           body: (
             <>
-              <p>El detalle completo está en nuestra <a href="/legal/uso-aceptable" className="text-lime-700 font-bold hover:underline">Política de Uso Aceptable</a>. En resumen, NO puedes usar {brandName} para:</p>
+              <p>El detalle completo está en nuestra <a href="/legal/uso-aceptable" className="text-brand-700 font-bold hover:underline">Política de Uso Aceptable</a>. En resumen, NO puedes usar {brandName} para:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
                 <li>Enviar spam o mensajes masivos a usuarios sin opt-in</li>
                 <li>Operar negocios en industrias prohibidas por Meta (sexo, tabaco, alcohol sin licencia, armas, drogas, casinos sin licencia, multinivel engañoso, finanzas sin licencia)</li>
@@ -123,7 +123,7 @@ export default async function TerminosPage() {
           title: '6. Datos y privacidad',
           body: (
             <>
-              <p>El detalle está en nuestro <a href="/legal/privacidad" className="text-lime-700 font-bold hover:underline">Aviso de Privacidad</a>. Conceptos clave:</p>
+              <p>El detalle está en nuestro <a href="/legal/privacidad" className="text-brand-700 font-bold hover:underline">Aviso de Privacidad</a>. Conceptos clave:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
                 <li>{brandName} actúa como <strong>encargado del tratamiento</strong> de los datos de tus Usuarios Finales</li>
                 <li>Tú eres el <strong>responsable</strong>. Tú decides qué datos pides, para qué, y cuánto tiempo los guardas</li>
@@ -205,9 +205,9 @@ export default async function TerminosPage() {
             <>
               <p>Para cualquier asunto:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
-                <li>Email: <a href={`mailto:${legal_email}`} className="text-lime-700 font-bold hover:underline">{legal_email}</a></li>
+                <li>Email: <a href={`mailto:${legal_email}`} className="text-brand-700 font-bold hover:underline">{legal_email}</a></li>
                 {whatsapp_number && (
-                  <li>WhatsApp: <a href={`https://wa.me/${whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">{formatWhatsApp(whatsapp_number)}</a></li>
+                  <li>WhatsApp: <a href={`https://wa.me/${whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">{formatWhatsApp(whatsapp_number)}</a></li>
                 )}
                 <li>Domicilio: {contact_address}</li>
               </ul>

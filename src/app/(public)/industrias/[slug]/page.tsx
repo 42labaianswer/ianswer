@@ -132,7 +132,7 @@ export default async function IndustriaSlugPage({ params }: PageProps) {
                     <span className="text-xs font-bold text-slate-700">WhatsApp activo</span>
                   </div>
                   <div className="absolute bottom-8 right-8 bg-white rounded-2xl shadow-lg px-3 py-2 flex items-center gap-2 rotate-6">
-                    <Sparkles size={14} className="text-lime-500" />
+                    <Sparkles size={14} className="text-brand-500" />
                     <span className="text-xs font-bold text-slate-700">IA respondiendo</span>
                   </div>
                 </div>

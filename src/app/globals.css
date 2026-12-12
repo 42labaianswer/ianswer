@@ -29,6 +29,20 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Morado de la marca iAnswer (el del logo y el loader): brand-600. */
+@theme {
+  --color-brand-50: #F4F0FF;
+  --color-brand-100: #E9E1FE;
+  --color-brand-200: #D3C4FC;
+  --color-brand-300: #B39DF8;
+  --color-brand-400: #8B6BFF;
+  --color-brand-500: #7048F0;
+  --color-brand-600: #5B2BE8;
+  --color-brand-700: #4A22C4;
+  --color-brand-800: #3B1C9C;
+  --color-brand-900: #2E1778;
+}
+
 /* Entradas cortas para contenido que cambia en su lugar (panel de plan en
    Mi Plan). Con animation-delay se escalonan los elementos de una lista. */
 @theme {

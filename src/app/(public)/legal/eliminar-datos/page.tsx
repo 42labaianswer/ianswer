@@ -291,9 +291,9 @@ export default function EliminarDatosPage() {
         )}
 
         {step === 'confirm' && (
-          <div className="bg-white border border-emerald-200 rounded-3xl p-6 md:p-8 text-center">
-            <div className="inline-flex p-4 bg-emerald-50 border border-emerald-200 rounded-2xl mb-4">
-              <CheckCircle2 size={32} className="text-emerald-600" strokeWidth={2} />
+          <div className="bg-white border border-brand-200 rounded-3xl p-6 md:p-8 text-center">
+            <div className="inline-flex p-4 bg-brand-50 border border-brand-200 rounded-2xl mb-4">
+              <CheckCircle2 size={32} className="text-brand-600" strokeWidth={2} />
             </div>
             <h2 className="text-2xl font-black text-slate-950 mb-3">Solicitud recibida</h2>
             <p className="text-slate-600 font-medium mb-6 leading-relaxed">

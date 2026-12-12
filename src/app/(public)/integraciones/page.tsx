@@ -40,12 +40,12 @@ export default async function IntegracionesPage() {
     <div className="bg-[#FAFAF7] text-slate-950">
 
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-12 md:pt-24 pb-12 md:pb-20">
           <Reveal>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full mb-8">
-              <Sparkles size={12} className="text-lime-500" />
+              <Sparkles size={12} className="text-brand-500" />
               <span className="text-[11px] font-bold text-slate-700 tracking-wide uppercase">Integraciones</span>
             </div>
           </Reveal>
@@ -56,7 +56,7 @@ export default async function IntegracionesPage() {
           </Reveal>
           <Reveal delay={200}>
             <p className="text-lg md:text-2xl text-slate-600 font-normal leading-relaxed max-w-2xl">
-              WhatsApp, Instagram, Google Calendar, Stripe, Zapier, n8n. iAnswer vive donde tu negocio ya está.
+              WhatsApp, Instagram, Facebook, Google Calendar y HubSpot. iAnswer vive donde tu negocio ya está.
             </p>
           </Reveal>
         </div>
@@ -67,7 +67,7 @@ export default async function IntegracionesPage() {
           {Object.entries(grouped).map(([category, items]: [string, any[]], idxCat) => (
             <Reveal key={category} delay={idxCat * 60}>
               <div>
-                <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-6">
+                <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-6">
                   {CATEGORY_LABELS[category] || category}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">

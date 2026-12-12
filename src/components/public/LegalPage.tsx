@@ -3,7 +3,7 @@
 // ============================================================================
 // src/components/public/LegalPage.tsx — Layout reusable para legales
 // ----------------------------------------------------------------------------
-// Paleta: cream bg + slate-950 primary + lime-600 accents.
+// Paleta: cream bg + slate-950 primary + brand-600 accents.
 // ============================================================================
 
 import { Calendar } from 'lucide-react'
@@ -28,11 +28,11 @@ export default function LegalPage({ title, description, effectiveDate, sections 
 
       {/* HERO compacto editorial */}
       <section className="relative overflow-hidden border-b border-slate-200">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto px-4 md:px-8 pt-12 md:pt-20 pb-10 md:pb-14">
           <Reveal>
-            <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+            <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
               Documento legal
             </p>
           </Reveal>
@@ -50,7 +50,7 @@ export default function LegalPage({ title, description, effectiveDate, sections 
           )}
           <Reveal delay={300}>
             <div className="inline-flex items-center gap-2 mt-6 px-3 py-1.5 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-700">
-              <Calendar size={12} className="text-lime-600" />
+              <Calendar size={12} className="text-brand-600" />
               Vigente desde {effectiveDate}
             </div>
           </Reveal>
@@ -93,7 +93,7 @@ export default function LegalPage({ title, description, effectiveDate, sections 
                   <div className="
                     text-base text-slate-700 leading-relaxed
                     [&_p]:my-4 [&_p]:leading-relaxed
-                    [&_a]:text-lime-700 [&_a]:font-bold [&_a:hover]:underline
+                    [&_a]:text-brand-700 [&_a]:font-bold [&_a:hover]:underline
                     [&_strong]:font-black [&_strong]:text-slate-950
                     [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-4 [&_ul]:space-y-2
                     [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-4 [&_ol]:space-y-2

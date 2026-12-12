@@ -21,7 +21,7 @@ export const revalidate = 60
 const CATEGORY_TONES: Record<string, { bg: string, text: string, label: string }> = {
   channel:  { bg: 'bg-sky-50',     text: 'text-sky-600',     label: 'Canal' },
   ai:       { bg: 'bg-violet-50',  text: 'text-violet-600',  label: 'Inteligencia' },
-  feature:  { bg: 'bg-emerald-50', text: 'text-emerald-600', label: 'Función' },
+  feature:  { bg: 'bg-brand-50', text: 'text-brand-600', label: 'Función' },
   service:  { bg: 'bg-amber-50',   text: 'text-amber-600',   label: 'Servicio' },
   support:  { bg: 'bg-rose-50',    text: 'text-rose-600',    label: 'Soporte' },
   capacity: { bg: 'bg-blue-50',    text: 'text-blue-600',    label: 'Capacidad' }
@@ -73,12 +73,12 @@ export default async function AddonsPage() {
 
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-12 md:pt-24 pb-20 md:pb-24">
           <Reveal>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full mb-8">
-              <Sparkles size={12} className="text-lime-500" />
+              <Sparkles size={12} className="text-brand-500" />
               <span className="text-[11px] font-bold text-slate-700 tracking-wide uppercase">
                 Marketplace de Addons
               </span>
@@ -178,7 +178,7 @@ export default async function AddonsPage() {
                       {/* Chip flotante con "Activo" */}
                       {/* Chip flotante con industria o "Activar en 1 clic" */}
                       <div className="absolute bottom-6 left-6 bg-white rounded-2xl shadow-lg px-3 py-2 flex items-center gap-2 rotate-3">
-                        <Check size={14} className="text-lime-500" strokeWidth={3} />
+                        <Check size={14} className="text-brand-500" strokeWidth={3} />
                         <span className="text-xs font-bold text-slate-700">
                           {addon.requires_template ? `Para ${tone.label}` : 'Activar en 1 clic'}
                         </span>
@@ -198,7 +198,7 @@ export default async function AddonsPage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8">
             <Reveal>
               <div className="max-w-2xl mb-16">
-                <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+                <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
                   Catálogo completo
                 </p>
                 <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05]">
@@ -253,7 +253,7 @@ export default async function AddonsPage() {
                         <div className="pt-4 border-t border-slate-100">
                           <Link
                             href="/contacto"
-                            className="text-sm font-bold text-slate-950 hover:text-lime-700 transition-colors inline-flex items-center gap-1.5"
+                            className="text-sm font-bold text-slate-950 hover:text-brand-700 transition-colors inline-flex items-center gap-1.5"
                           >
                             Consultar precio <ArrowRight size={12} />
                           </Link>

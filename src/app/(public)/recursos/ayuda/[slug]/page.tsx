@@ -61,7 +61,7 @@ export default async function HelpArticlePage({ params }: PageProps) {
 
         {article.category && (
           <Reveal delay={50}>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5 bg-lime-100 text-lime-800">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5 bg-brand-100 text-brand-800">
               <CategoryIcon size={12} />
               <span className="text-xs font-black uppercase tracking-wider">{article.category}</span>
             </div>
@@ -109,13 +109,13 @@ export default async function HelpArticlePage({ params }: PageProps) {
               [&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-slate-950 [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:tracking-tight
               [&_h3]:text-xl  [&_h3]:font-black [&_h3]:text-slate-950 [&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:tracking-tight
               [&_p]:my-5 [&_p]:leading-relaxed
-              [&_a]:text-lime-700 [&_a]:font-bold [&_a:hover]:underline
+              [&_a]:text-brand-700 [&_a]:font-bold [&_a:hover]:underline
               [&_strong]:font-black [&_strong]:text-slate-950
               [&_em]:italic
               [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-5 [&_ul]:space-y-2
               [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-5 [&_ol]:space-y-2
               [&_li]:leading-relaxed
-              [&_blockquote]:border-l-4 [&_blockquote]:border-lime-400 [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-slate-700 [&_blockquote]:my-6
+              [&_blockquote]:border-l-4 [&_blockquote]:border-brand-400 [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-slate-700 [&_blockquote]:my-6
               [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:bg-slate-100 [&_code]:text-slate-800 [&_code]:rounded [&_code]:font-mono [&_code]:text-sm
               [&_pre]:bg-slate-950 [&_pre]:text-white [&_pre]:p-5 [&_pre]:rounded-2xl [&_pre]:overflow-x-auto [&_pre]:my-6
               [&_pre_code]:bg-transparent [&_pre_code]:text-white [&_pre_code]:p-0

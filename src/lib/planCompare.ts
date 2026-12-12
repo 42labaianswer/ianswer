@@ -144,7 +144,7 @@ const ROWS: RowDef[] = [
     cell: p => { const t = feat(p).team; return t === 'per_branch' ? text('Por sucursal') : flag(t === true) } },
   { key: 'escalation', group: 'features', label: 'Escala a humano en urgencias', always: true, present: has('escalation'),
     cell: p => flag(feat(p).escalation) },
-  { key: 'addons', group: 'features', label: 'Add-ons (mensajes extra y marketing)', always: true, present: has('addons'),
+  { key: 'addons', group: 'features', label: 'Add-ons (respuestas de IA y recordatorios extra)', always: true, present: has('addons'),
     cell: p => flag(feat(p).addons) },
   { key: 'import_contacts', group: 'features', label: 'Importar contactos', present: has('import_contacts'),
     cell: p => flag(feat(p).import_contacts) },

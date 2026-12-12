@@ -3,8 +3,8 @@
 // ============================================================================
 // src/components/public/PricingCard.tsx
 // ----------------------------------------------------------------------------
-// Card de plan con paleta (emerald + stone). Altura uniforme. El plan
-// destacado va con border gradient emerald, NO con scale (para no romper grid).
+// Card de plan con paleta (morado de la marca + stone). Altura uniforme. El plan
+// destacado va con border gradient morado, NO con scale (para no romper grid).
 // Botón al fondo siempre.
 // ============================================================================
 
@@ -44,14 +44,14 @@ export default function PricingCard({
   return (
     <div className={`relative h-full rounded-3xl p-7 md:p-8 flex flex-col transition-all ${
       highlighted
-        ? 'bg-stone-950 text-white shadow-2xl shadow-emerald-500/20 border-2 border-emerald-500'
+        ? 'bg-stone-950 text-white shadow-2xl shadow-brand-500/20 border-2 border-brand-500'
         : 'bg-white border border-stone-200 text-stone-900 hover:shadow-xl hover:border-stone-300'
     }`}>
 
       {/* Badge "Mejor opción" */}
       {highlighted && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-          <span className="px-4 py-1 bg-emerald-500 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full shadow-lg shadow-emerald-500/40 whitespace-nowrap">
+          <span className="px-4 py-1 bg-brand-500 text-white text-[10px] font-black uppercase tracking-[0.15em] rounded-full shadow-lg shadow-brand-500/40 whitespace-nowrap">
             ✦ {badgeText}
           </span>
         </div>
@@ -91,7 +91,7 @@ export default function PricingCard({
         {features.map((feature, idx) => (
           <div key={idx} className="flex items-start gap-2.5">
             <div className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5 ${
-              highlighted ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+              highlighted ? 'bg-brand-500/20 text-brand-400' : 'bg-brand-50 text-brand-600'
             }`}>
               <Check size={12} strokeWidth={3} />
             </div>
@@ -107,7 +107,7 @@ export default function PricingCard({
         href={cta.href}
         className={`block w-full text-center px-5 py-3 rounded-2xl font-black text-sm transition-all ${
           highlighted
-            ? 'bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/40'
+            ? 'bg-brand-500 hover:bg-brand-400 text-white shadow-lg shadow-brand-500/40'
             : 'bg-stone-900 text-white hover:bg-stone-800'
         }`}
       >
