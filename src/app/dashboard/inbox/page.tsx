@@ -10,7 +10,7 @@ import BusinessProfileBadge from '../../../components/BusinessProfileBadge'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  Search, Send, MoreVertical, CheckCheck, Filter,
+  Search, Send, MoreVertical, CheckCheck, Filter, AlertCircle,
   Inbox, User, MessageSquarePlus,
   Sparkles, Flame, CreditCard, Heart, CheckCircle2, FileText,
   Clock, ChevronDown, Bot, UserCog, BellRing, X,
@@ -18,6 +18,7 @@ import {
   Paperclip, Square, Trash2, UserPlus, ChevronLeft, AlertTriangle, Download, Loader2, Info
 } from 'lucide-react'
 import { tipoArchivoOtro } from '../../../lib/mensajeMedia'
+import { metaErrorMessage } from '../../../lib/campaigns'
 import Link from 'next/link'
 import {
   CHANNELS, normalizeChannel, channelIdentityLabel, toChannelPlatform, ChannelBadge, ChannelGlyph,
@@ -81,6 +82,8 @@ type Message = {
   media_url?: string | null
   media_caption?: string | null
   channel?: string | null
+  delivery_status?: 'failed' | null
+  delivery_error?: string | null
 }
 
 // Identidad de los canales del negocio (para mostrar #página / @usuario / número)
@@ -351,6 +354,13 @@ export default function InboxPage() {
           }
           return [...old, newMsg];
         });
+      })
+      // Meta avisa después si no entregó un mensaje (mark_campaign_message_failed).
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `company_id=eq.${userCompanyId}` }, (payload) => {
+        const updated = payload.new as Message;
+        queryClient.setQueryData(['messagesData', updated.patient_id as any], (old: Message[] | undefined) =>
+          old?.map(m => (m.id === updated.id ? { ...m, ...updated } : m))
+        );
       })
       .subscribe()
 
@@ -1415,10 +1425,18 @@ export default function InboxPage() {
                           {!isPatient && (
                             isOptimistic 
                               ? <Clock size={12} className="text-white/70" /> 
-                              : <CheckCheck size={14} className="text-white" />
+                              : msg.delivery_status === 'failed'
+                                ? <AlertCircle size={13} className="text-white" aria-label="No entregado" />
+                                : <CheckCheck size={14} className="text-white" />
                           )}
                         </div>
                       </div>
+                      {msg.delivery_status === 'failed' && (
+                        <p className="mt-1 max-w-[75%] text-[11px] font-semibold text-rose-600 flex items-start gap-1 text-right">
+                          <AlertCircle size={12} className="shrink-0 mt-px" />
+                          <span>No se entregó: {metaErrorMessage(msg.delivery_error)}</span>
+                        </p>
+                      )}
                     </div>
                   )
                 })

@@ -133,6 +133,8 @@ export async function POST(request: Request) {
       sender: 'admin',
       message_type: 'text',
       channel: 'whatsapp',
+      whatsapp_mid: envio.messageId,
+      template_name: template.name,
     })
     // El mensaje ya salió por Meta; si no se pudo guardar solo se registra.
     if (errorHistorial) console.error('[messages/template] no se guardó en el historial:', errorHistorial.message)

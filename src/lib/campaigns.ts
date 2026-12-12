@@ -197,7 +197,7 @@ export function headerMediaFileError(format: TemplateHeaderFormat | null, file: 
 // Errores de Meta más comunes al mandar plantillas, en palabras del cliente.
 // https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes
 const META_ERRORS: Record<string, string> = {
-  '131042': 'Tu cuenta de WhatsApp Business no tiene método de pago en Meta.',
+  '131042': 'Tu cuenta de WhatsApp Business no tiene moneda o tarjeta configurada en Meta.',
   '131053': 'Meta no pudo usar el archivo del encabezado.',
   '131026': 'El número no tiene WhatsApp o no puede recibir el mensaje.',
   '131049': 'Meta no lo entregó para no saturar al contacto con publicidad.',
