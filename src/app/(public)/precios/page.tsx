@@ -222,7 +222,7 @@ export default function PreciosPage() {
             {[
               { icon: MessageCircle, title: 'Respuestas de IA', desc: 'Cada mensaje que envía la IA cuenta como una respuesta. Lo que te escriben tus clientes y lo que contesta tu equipo desde el CRM no cuenta.' },
               { icon: BellRing,      title: 'Recordatorios',    desc: 'Cada recordatorio de cita entregado cuenta aparte, con botones para confirmar o reagendar. Ves tu consumo con una barrita en el panel.' },
-              { icon: PackagePlus,   title: 'Add-ons',          desc: 'En todos los planes, incluido Lite: +1,000 respuestas, +1,000 recordatorios y paquetes de mensajes de marketing desde 500.' }
+              { icon: PackagePlus,   title: 'Add-ons',          desc: 'En todos los planes, incluido Lite: +1,000 respuestas de IA y +1,000 recordatorios.' }
             ].map((item, idx) => (
               <Reveal key={idx} delay={idx * 80}>
                 <div className="bg-[#FAFAF7] border border-slate-200 rounded-3xl p-7 h-full">

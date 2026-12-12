@@ -126,7 +126,7 @@ const GROUPS: { key: GroupKey; label: string }[] = [
 const ROWS: RowDef[] = [
   { key: 'ai_replies', group: 'messages', label: 'Respuestas de IA al mes', cell: p => num(aiRepliesOf(p)), always: true },
   { key: 'reminders', group: 'messages', label: 'Recordatorios de cita al mes', cell: p => num(p.max_reminders_per_month), always: true },
-  { key: 'campaigns', group: 'messages', label: 'Mensajes de marketing incluidos', cell: p => num(p.max_campaign_messages_per_month) },
+  { key: 'campaigns', group: 'messages', label: 'Campañas de WhatsApp (Meta cobra cada mensaje)', cell: p => flag((p.max_campaign_messages_per_month ?? 0) > 0) },
   { key: 'users', group: 'capacity', label: 'Usuarios', cell: p => num(usersOf(p)), always: true },
   { key: 'channels', group: 'capacity', label: 'Canales', cell: channelsCell, always: true },
   { key: 'locations', group: 'capacity', label: 'Sucursales', cell: p => num(p.max_locations) },

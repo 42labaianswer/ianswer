@@ -8,6 +8,7 @@ import {
 import {
   adminClient, getCampaignUsage, getWhatsAppCredentials, isCampaignLimitDbError,
   listApprovedTemplates,
+  getMetaBillingAccepted, META_BILLING_REQUIRED_ERROR,
 } from '../../../../lib/campaignsServer'
 
 // ============================================================================
@@ -38,13 +39,14 @@ export async function GET() {
 
   try {
     const admin = adminClient()
-    const [usage, creds] = await Promise.all([
+    const [usage, creds, metaBillingAccepted] = await Promise.all([
       getCampaignUsage(admin, companyId),
       getWhatsAppCredentials(admin, companyId),
+      getMetaBillingAccepted(admin, companyId),
     ])
-    if (!creds) return json(200, { success: true, whatsapp_connected: false, waba_id: null, templates: [], usage })
+    if (!creds) return json(200, { success: true, whatsapp_connected: false, waba_id: null, templates: [], usage, meta_billing_accepted: metaBillingAccepted })
     const templates = await listApprovedTemplates(creds, CATEGORIAS)
-    return json(200, { success: true, whatsapp_connected: true, waba_id: creds.wabaId ?? null, templates, usage })
+    return json(200, { success: true, whatsapp_connected: true, waba_id: creds.wabaId ?? null, templates, usage, meta_billing_accepted: metaBillingAccepted })
   } catch (e) {
     return json(500, { success: false, error: errorMessage(e, 'No se pudieron cargar las plantillas') })
   }
@@ -90,6 +92,9 @@ export async function POST(request: Request) {
 
     const creds = await getWhatsAppCredentials(admin, companyId)
     if (!creds) return json(400, { success: false, error: 'WhatsApp no está conectado. Revísalo en Conectividad.' })
+    if (!(await getMetaBillingAccepted(admin, companyId))) {
+      return json(403, { success: false, error: META_BILLING_REQUIRED_ERROR })
+    }
 
     // La plantilla se vuelve a leer de Meta: no se confía en la del navegador.
     const template = (await listApprovedTemplates(creds, CATEGORIAS, templateName))

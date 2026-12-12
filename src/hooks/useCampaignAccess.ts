@@ -1,6 +1,6 @@
-// Campañas se bloquea cuando el plan no incluye mensajes de marketing (solo
-// Pro los trae) y la empresa no tiene saldo comprado vigente. Al comprar un
-// paquete se desbloquea.
+// Campañas se bloquea cuando el plan no la incluye (solo Pro) y la empresa no
+// tiene saldo vigente de un paquete de marketing comprado antes de que se
+// dejaran de vender (database/campanas_cobro_meta.sql).
 
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'

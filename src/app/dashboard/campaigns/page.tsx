@@ -4,55 +4,43 @@
 // src/app/dashboard/campaigns/page.tsx
 // ----------------------------------------------------------------------------
 // Campañas de publicidad por WhatsApp: elegir una plantilla de marketing
-// aprobada, llenar sus variables, filtrar destinatarios y enviar. Muestra los
-// mensajes que quedan en el mes; el límite real se valida en /api/campaigns.
+// aprobada, llenar sus variables, filtrar destinatarios y enviar. Meta cobra
+// cada mensaje al cliente; iAnswer solo pone un límite mensual de envíos, que
+// se valida en /api/campaigns.
 // ============================================================================
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import {
-  Megaphone, Send, Users, Loader2, AlertCircle, CheckCircle2,
-  FileText, RefreshCw, Image as ImageIcon, XCircle, Plug, Lock,
+  Megaphone, Send, Users, Loader2, AlertCircle,
+  FileText, RefreshCw, Image as ImageIcon, Plug, Lock,
 } from 'lucide-react'
+import CampaignHistory, { CAMPAIGN_HISTORY_KEY } from '../../../components/campaigns/CampaignHistory'
+import HeaderMediaInput from '../../../components/whatsapp/HeaderMediaInput'
+import { FieldError, fieldBorderClass } from '../../../components/FormFieldState'
+import MetaBillingConsent from '../../../components/whatsapp/MetaBillingConsent'
 import PageHeader from '../../../components/PageHeader'
 import { useCampaignsLocked } from '../../../hooks/useCampaignAccess'
 import { useIsAdmin } from '../../../hooks/useIsAdmin'
 import IAnswerLoader from '../../../components/IAnswerLoader'
 import { useWorkspace } from '../../../components/WorkspaceContext'
 import {
-  CAMPAIGN_STAGES, fillVars, templateParamsError, whatsappManagerTemplatesUrl,
+  CAMPAIGN_STAGES, campaignNameError, fillVars, templateFieldErrors, templateParamsError, whatsappManagerTemplatesUrl,
   type CampaignTemplate, type TemplateParams,
 } from '../../../lib/campaigns'
 
 interface Usage { used: number; limit: number; remaining: number; period_end?: string }
 interface Tag { id: string; name: string; color: string }
-interface CampaignRow {
-  id: string
-  name: string
-  template_name: string
-  status: 'sending' | 'completed' | 'failed'
-  total_recipients: number
-  sent_count: number
-  failed_count: number
-  created_at: string
-}
-
-const STATUS_LABEL: Record<CampaignRow['status'], string> = {
-  sending: 'Enviando',
-  completed: 'Enviada',
-  failed: 'Falló',
-}
-
 const MEDIA_LABEL: Record<string, string> = { IMAGE: 'imagen', VIDEO: 'video', DOCUMENT: 'documento' }
 
 interface Overview {
   usage: Usage
-  campaigns: CampaignRow[]
   tags: Tag[]
   whatsapp_connected: boolean
   waba_id: string | null
+  meta_billing_accepted?: boolean
 }
 interface SendResult { sent: number; failed: number; first_error: string | null; usage: Usage }
 
@@ -75,7 +63,7 @@ export default function CampaignsPage() {
       {locked && (
         <div className="-mx-4 md:-mx-8 -mt-4 md:-mt-6 px-4 md:px-8 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center gap-2 text-xs font-bold text-amber-900">
           <Lock size={14} className="text-amber-700 shrink-0" />
-          El plan de esta cuenta no incluye mensajes de marketing. La ves porque eres admin.
+          El plan de esta cuenta no incluye Campañas. La ves porque eres admin.
         </div>
       )}
       <div className={locked ? 'pt-4 md:pt-6' : ''}>
@@ -85,8 +73,8 @@ export default function CampaignsPage() {
   )
 }
 
-// Solo el plan Pro trae mensajes de marketing; en los demás se compran por
-// paquete y Campañas se abre en cuanto hay saldo.
+// Campañas viene en el plan Pro (quien todavía tiene saldo de un paquete
+// comprado antes también entra, hasta que se le acabe o venza).
 function CampaignsLocked() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
@@ -96,19 +84,12 @@ function CampaignsLocked() {
         </span>
         <h1 className="text-xl font-black text-slate-900 tracking-tight">Campañas viene en el plan Pro</h1>
         <p className="text-sm text-slate-500 font-medium leading-relaxed mt-2">
-          Manda promociones a tus contactos por WhatsApp. Pro incluye 500 mensajes de marketing al mes; en tu plan
-          puedes comprar un paquete desde 500 mensajes, válido por 3 meses.
+          Manda promociones a tus contactos por WhatsApp. Meta cobra cada mensaje directamente a tu cuenta de WhatsApp Business.
         </p>
-        <div className="mt-6 flex flex-col gap-2">
-          <Link
-            href="/dashboard/addons"
-            className="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-xl bg-(--ia-accent) text-white text-sm font-bold hover:brightness-110 transition"
-          >
-            Comprar mensajes de marketing
-          </Link>
+        <div className="mt-6">
           <Link
             href="/dashboard/plans"
-            className="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50 transition"
+            className="inline-flex w-full items-center justify-center gap-2 px-6 py-3 rounded-xl bg-(--ia-accent) text-white text-sm font-bold hover:brightness-110 transition"
           >
             Ver planes
           </Link>
@@ -129,6 +110,9 @@ function CampaignsContent() {
   const [tagIds, setTagIds] = useState<string[]>([])
   const [stages, setStages] = useState<string[]>([])
   const [confirming, setConfirming] = useState(false)
+  // Campos que ya se tocaron: solo esos muestran si están bien o mal.
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  const touch = (key: string) => setTouched(t => (t[key] ? t : { ...t, [key]: true }))
 
   const overviewQuery = useQuery({
     queryKey: ['campaigns-overview'],
@@ -183,7 +167,9 @@ function CampaignsContent() {
       setParams({})
       setSelectedKey('')
       setConfirming(false)
+      setTouched({})
       void qc.invalidateQueries({ queryKey: ['campaigns-overview'] })
+      void qc.invalidateQueries({ queryKey: [CAMPAIGN_HISTORY_KEY] })
       void qc.invalidateQueries({ queryKey: ['campaign-audience'] })
     },
     onError: (e: Error) => toast.error(e.message),
@@ -194,6 +180,7 @@ function CampaignsContent() {
     setSelectedKey(key)
     setParams({})
     setConfirming(false)
+    setTouched(t => ({ name: !!t.name, template: true }))
   }
 
   const setVar = (part: 'header' | 'body', key: string, value: string) =>
@@ -205,23 +192,34 @@ function CampaignsContent() {
   const remaining = usage?.remaining ?? 0
   const overLimit = recipients !== null && recipients > remaining
   const paramsError = template ? templateParamsError(template, params) : 'Elige una plantilla'
+  const nameError = campaignNameError(name)
+  // Sin plantillas no hay nada que elegir: el aviso sale sin esperar a que se toque.
+  const noTemplates = !templatesQuery.isFetching && !templatesQuery.error && templates.length === 0
+  const templateError = noTemplates
+    ? (whatsappConnected ? 'No tienes plantillas de Meta.' : 'Conecta tu WhatsApp para ver tus plantillas.')
+    : template ? null : 'Elige una plantilla.'
+  const fieldErrors = template ? templateFieldErrors(template, params) : null
+  /** Error y "bien" de un campo, ya filtrados por si se tocó. */
+  const fieldState = (key: string, error: string | null) => {
+    const shown = touched[key] || (key === 'template' && noTemplates)
+    return { error: shown ? error : null, valid: !!shown && error === null }
+  }
 
   const blocker =
     !whatsappConnected ? 'Conecta WhatsApp para mandar campañas' :
-    usage && usage.limit === 0 ? 'Compra un paquete de mensajes de marketing para mandar campañas' :
-    !name.trim() ? 'Ponle un nombre a la campaña' :
+    usage && usage.limit === 0 ? 'Las campañas vienen en el plan Pro' :
+    nameError ? nameError :
     paramsError ? paramsError :
     recipients === 0 ? 'No hay contactos que cumplan el filtro' :
     overLimit ? `Esta campaña necesita ${recipients} mensajes y te quedan ${remaining} en este periodo` :
     null
 
-  const preview = useMemo(() => {
-    if (!template) return null
-    return {
-      header: template.headerText ? fillVars(template.headerText, params.header) : null,
-      body: fillVars(template.bodyText, params.body),
-    }
-  }, [template, params])
+  const preview = template
+    ? {
+        header: template.headerText ? fillVars(template.headerText, params.header) : null,
+        body: fillVars(template.bodyText, params.body),
+      }
+    : null
 
   const send = () => { if (template) sendMutation.mutate() }
 
@@ -241,13 +239,21 @@ function CampaignsContent() {
     )
   }
 
-  const campaigns = overviewQuery.data?.campaigns ?? []
   const tags = overviewQuery.data?.tags ?? []
   const templatesLoading = templatesQuery.isFetching
   const templatesError = templatesQuery.error?.message ?? null
   const loadTemplates = () => { void templatesQuery.refetch() }
 
   const pct = usage && usage.limit > 0 ? Math.min(100, Math.round((usage.used / usage.limit) * 100)) : 0
+
+  if (whatsappConnected && overviewQuery.data?.meta_billing_accepted === false) {
+    return (
+      <div className="pb-20">
+        <PageHeader title="Campañas" />
+        <MetaBillingConsent onAccepted={() => void qc.invalidateQueries({ queryKey: ['campaigns-overview'] })} />
+      </div>
+    )
+  }
 
   return (
     <div className="pb-20">
@@ -263,7 +269,7 @@ function CampaignsContent() {
               <Megaphone size={18} />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-900">Mensajes de marketing de este periodo</p>
+              <p className="text-sm font-bold text-slate-900">Envíos de este periodo</p>
               <p className="text-xs text-slate-500">
                 {usage?.period_end
                   ? `Se reinicia el ${new Date(usage.period_end).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}`
@@ -272,27 +278,20 @@ function CampaignsContent() {
             </div>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-black text-slate-900">{usage?.remaining ?? 0}</p>
-            <p className="text-xs text-slate-500">de {usage?.limit ?? 0} disponibles</p>
+            <p className="text-2xl font-black text-slate-900">{(usage?.used ?? 0).toLocaleString('es-MX')}</p>
+            <p className="text-xs text-slate-500">de {(usage?.limit ?? 0).toLocaleString('es-MX')} al mes</p>
           </div>
         </div>
         <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
           <div className={`h-full rounded-full ${pct >= 90 ? 'bg-rose-500' : 'bg-indigo-500'}`} style={{ width: `${pct}%` }} />
         </div>
-        {usage && usage.remaining === 0 && (
-          <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-indigo-50 border border-indigo-100 p-3">
-            <p className="text-xs text-indigo-900">
-              {usage.limit === 0
-                ? 'Los mensajes de marketing vienen incluidos solo en el plan Pro. En tu plan los compras por paquete: desde 500 mensajes, válidos por 3 meses.'
-                : 'Ya usaste todos tus mensajes de marketing. Compra un paquete para seguir mandando campañas; vale 3 meses.'}
-            </p>
-            <Link
-              href="/dashboard/addons"
-              className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
-            >
-              Comprar mensajes
-            </Link>
-          </div>
+        <p className="mt-3 text-[11px] text-slate-500">
+          Meta cobra cada mensaje directamente a tu cuenta de WhatsApp Business. El límite mensual cuida la calidad de tu número.
+        </p>
+        {usage && usage.limit > 0 && usage.remaining === 0 && (
+          <p className="mt-3 rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-xs text-indigo-900">
+            Llegaste al límite de envíos de este periodo. Podrás mandar más campañas cuando se reinicie.
+          </p>
         )}
       </div>
 
@@ -314,10 +313,12 @@ function CampaignsContent() {
               id="campaign-name"
               value={name}
               onChange={e => setName(e.target.value)}
+              onBlur={() => touch('name')}
               maxLength={120}
-              placeholder="Promoción de noviembre"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              aria-invalid={!!fieldState('name', nameError).error}
+              className={`w-full px-3 py-2 text-sm rounded-xl outline-none transition-colors ${fieldBorderClass(fieldState('name', nameError).error, fieldState('name', nameError).valid)}`}
             />
+            <FieldError error={fieldState('name', nameError).error} />
           </div>
 
           <div>
@@ -343,10 +344,12 @@ function CampaignsContent() {
                 id="campaign-template"
                 value={selectedKey}
                 onChange={e => selectTemplate(e.target.value)}
-                disabled={!whatsappConnected}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onBlur={() => touch('template')}
+                disabled={!whatsappConnected || templates.length === 0}
+                aria-invalid={!!fieldState('template', templateError).error}
+                className={`w-full px-3 py-2 text-sm rounded-xl bg-white outline-none transition-colors disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${fieldBorderClass(fieldState('template', templateError).error, fieldState('template', templateError).valid)}`}
               >
-                <option value="">Elige una plantilla</option>
+                <option value="">{templates.length === 0 ? 'Sin plantillas' : 'Elige una plantilla'}</option>
                 {templates.map(t => (
                   <option key={templateKey(t)} value={templateKey(t)} disabled={!!t.unsupported}>
                     {t.name} ({t.language}){t.unsupported ? ` · ${t.unsupported}` : ''}
@@ -354,14 +357,15 @@ function CampaignsContent() {
                 ))}
               </select>
             )}
-            {!templatesError && !templatesLoading && (whatsappConnected && templates.length === 0 ? (
-              <p className="mt-1.5 text-xs font-semibold text-amber-700">
-                No tienes plantillas de marketing aprobadas, por eso todavía no puedes mandar campañas. Créalas en{' '}
+            <FieldError error={fieldState('template', templateError).error} />
+            {!templatesError && !templatesLoading && (noTemplates && whatsappConnected ? (
+              <p className="mt-1.5 text-xs text-slate-500">
+                Créalas en{' '}
                 <a
                   href={managerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold underline"
+                  className="font-bold text-indigo-600 hover:underline"
                 >
                   WhatsApp Manager de Meta
                 </a>
@@ -387,21 +391,20 @@ function CampaignsContent() {
             <div className="space-y-3">
               <p className="text-xs font-bold text-slate-700">Contenido</p>
               {template.headerFormat && MEDIA_LABEL[template.headerFormat] && (
-                <div>
-                  <label className="block text-xs text-slate-600 mb-1">Enlace del {MEDIA_LABEL[template.headerFormat]} del encabezado (https)</label>
-                  <input
-                    value={params.header_media_url ?? ''}
-                    onChange={e => setParams(p => ({ ...p, header_media_url: e.target.value }))}
-                    placeholder="https://"
-                    className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
+                <HeaderMediaInput
+                  key={selectedKey}
+                  format={template.headerFormat as 'IMAGE' | 'VIDEO' | 'DOCUMENT'}
+                  url={params.header_media_url ?? ''}
+                  onChange={url => { setParams(p => ({ ...p, header_media_url: url })); if (url) touch('media') }}
+                  onBlur={() => touch('media')}
+                  {...fieldState('media', fieldErrors?.media ?? null)}
+                />
               )}
               {template.headerVars.map(v => (
-                <VarInput key={`h-${v}`} label={`Encabezado {{${v}}}`} value={params.header?.[v] ?? ''} onChange={val => setVar('header', v, val)} />
+                <VarInput key={`h-${v}`} label={`Encabezado {{${v}}}`} value={params.header?.[v] ?? ''} onChange={val => setVar('header', v, val)} onBlur={() => touch(`h:${v}`)} {...fieldState(`h:${v}`, fieldErrors?.header[v] ?? null)} />
               ))}
               {template.bodyVars.map(v => (
-                <VarInput key={`b-${v}`} label={`Mensaje {{${v}}}`} value={params.body?.[v] ?? ''} onChange={val => setVar('body', v, val)} />
+                <VarInput key={`b-${v}`} label={`Mensaje {{${v}}}`} value={params.body?.[v] ?? ''} onChange={val => setVar('body', v, val)} onBlur={() => touch(`b:${v}`)} {...fieldState(`b:${v}`, fieldErrors?.body[v] ?? null)} />
               ))}
               <p className="text-[11px] text-slate-500">Estos valores son los mismos para todos los destinatarios.</p>
             </div>
@@ -439,6 +442,12 @@ function CampaignsContent() {
                 ? <span className="flex items-center gap-1.5 text-slate-500"><Loader2 size={14} className="animate-spin" /> Contando…</span>
                 : <span><strong>{recipients}</strong> {recipients === 1 ? 'contacto recibirá' : 'contactos recibirán'} la campaña</span>}
             </div>
+            {recipients === 0 && !counting && (
+              <p className="mt-2 text-xs font-semibold text-rose-600 flex items-start gap-1.5">
+                <AlertCircle size={14} className="shrink-0 mt-px" />
+                Ningún contacto cumple estos filtros. Quita alguno para llegar a más contactos.
+              </p>
+            )}
             {overLimit && !counting && (
               <p className="mt-2 text-xs text-rose-600 flex items-start gap-1.5">
                 <AlertCircle size={14} className="shrink-0 mt-px" />
@@ -473,11 +482,11 @@ function CampaignsContent() {
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                {blocker && <p className="text-xs text-slate-500 flex-1 min-w-[200px]">{blocker}</p>}
                 <button
                   type="button"
                   onClick={() => setConfirming(true)}
                   disabled={!!blocker || counting}
+                  title={blocker ?? undefined}
                   className="ml-auto px-4 py-2 text-sm font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
                 >
                   <Send size={16} /> Enviar campaña
@@ -514,60 +523,32 @@ function CampaignsContent() {
         </div>
       </div>
 
-      {/* ─── Historial ─── */}
-      <h2 className="text-sm font-bold text-slate-900 mb-3">Campañas enviadas</h2>
-      {campaigns.length === 0 ? (
-        <p className="text-sm text-slate-500">Todavía no has mandado campañas.</p>
-      ) : (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-xs text-slate-500 text-left">
-              <tr className="border-b border-slate-100">
-                <th className="px-4 py-3 font-bold">Campaña</th>
-                <th className="px-4 py-3 font-bold">Plantilla</th>
-                <th className="px-4 py-3 font-bold">Fecha</th>
-                <th className="px-4 py-3 font-bold text-right">Enviados</th>
-                <th className="px-4 py-3 font-bold text-right">Fallidos</th>
-                <th className="px-4 py-3 font-bold">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {campaigns.map(c => (
-                <tr key={c.id} className="border-b border-slate-50 last:border-0">
-                  <td className="px-4 py-3 font-medium text-slate-900">{c.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{c.template_name}</td>
-                  <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
-                    {new Date(c.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}
-                  </td>
-                  <td className="px-4 py-3 text-right text-slate-900">{c.sent_count} / {c.total_recipients}</td>
-                  <td className="px-4 py-3 text-right text-slate-600">{c.failed_count}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1 text-xs font-bold ${
-                      c.status === 'completed' ? 'text-emerald-700' : c.status === 'failed' ? 'text-rose-600' : 'text-slate-500'
-                    }`}>
-                      {c.status === 'completed' ? <CheckCircle2 size={14} /> : c.status === 'failed' ? <XCircle size={14} /> : <Loader2 size={14} className="animate-spin" />}
-                      {STATUS_LABEL[c.status]}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <CampaignHistory />
     </div>
   )
 }
 
-function VarInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function VarInput({ label, value, onChange, onBlur, error, valid }: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  onBlur: () => void
+  error: string | null
+  valid: boolean
+}) {
   return (
     <div>
-      <label className="block text-xs text-slate-600 mb-1">{label}</label>
-      <input
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
-      />
+      <label className="block text-xs text-slate-600 mb-1">
+        {label}
+        <input
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          onBlur={onBlur}
+          aria-invalid={!!error}
+          className={`mt-1 w-full px-3 py-2 text-sm text-slate-900 rounded-xl outline-none transition-colors ${fieldBorderClass(error, valid)}`}
+        />
+      </label>
+      <FieldError error={error} />
     </div>
   )
 }

@@ -8,6 +8,7 @@ import {
 import {
   adminClient, getCampaignUsage, getWhatsAppCredentials, isCampaignLimitDbError,
   listMarketingTemplates, loadAudience, sanitizeAudience,
+  getMetaBillingAccepted, META_BILLING_REQUIRED_ERROR,
 } from '../../../lib/campaignsServer'
 
 // ============================================================================
@@ -40,29 +41,24 @@ export async function GET() {
 
   try {
     const admin = adminClient()
-    const [usage, campaigns, tags, creds] = await Promise.all([
+    const [usage, tags, creds, metaBillingAccepted] = await Promise.all([
       getCampaignUsage(admin, companyId),
-      supabase
-        .from('campaigns')
-        .select('id, name, template_name, status, total_recipients, sent_count, failed_count, created_at, finished_at')
-        .eq('company_id', companyId)
-        .order('created_at', { ascending: false })
-        .limit(20),
       supabase
         .from('tags')
         .select('id, name, color')
         .eq('company_id', companyId)
         .order('display_order'),
       getWhatsAppCredentials(admin, companyId),
+      getMetaBillingAccepted(admin, companyId),
     ])
 
     return json(200, {
       success: true,
       usage,
-      campaigns: campaigns.data ?? [],
       tags: tags.data ?? [],
       whatsapp_connected: !!creds,
       waba_id: creds?.wabaId ?? null,
+      meta_billing_accepted: metaBillingAccepted,
     })
   } catch (e) {
     return json(500, { success: false, error: errorMessage(e, 'No se pudieron cargar las campañas') })
@@ -90,6 +86,10 @@ export async function POST(request: Request) {
     if (body.dry_run) {
       const usage = await getCampaignUsage(admin, companyId)
       return json(200, { success: true, recipients: contacts.length, usage })
+    }
+
+    if (!(await getMetaBillingAccepted(admin, companyId))) {
+      return json(403, { success: false, error: META_BILLING_REQUIRED_ERROR })
     }
 
     const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : ''
