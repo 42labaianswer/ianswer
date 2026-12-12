@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildTemplateMessage, renderTemplateText, templateParamsError, templateVars, toCampaignTemplate,
+  campaignNameError, campaignSearchPattern, templateFieldErrors,
+  buildTemplateMessage, headerMediaFileError, metaErrorMessage, renderTemplateText, templateParamsError, templateVars, toCampaignTemplate,
   whatsappManagerTemplatesUrl,
   type MetaTemplate,
 } from './campaigns'
@@ -131,5 +132,71 @@ describe('whatsappManagerTemplatesUrl', () => {
   it('sin WABA deja que Meta elija la cuenta', () => {
     expect(whatsappManagerTemplatesUrl(null)).toBe('https://business.facebook.com/latest/whatsapp_manager/message_templates')
     expect(whatsappManagerTemplatesUrl()).toBe('https://business.facebook.com/latest/whatsapp_manager/message_templates')
+  })
+})
+
+describe('headerMediaFileError', () => {
+  const MB = 1024 * 1024
+  it('acepta lo que Meta permite en cada encabezado', () => {
+    expect(headerMediaFileError('IMAGE', { type: 'image/png', size: 2 * MB })).toBeNull()
+    expect(headerMediaFileError('VIDEO', { type: 'video/mp4', size: 10 * MB })).toBeNull()
+    expect(headerMediaFileError('DOCUMENT', { type: 'application/pdf', size: 1 * MB })).toBeNull()
+  })
+  it('rechaza el tipo o el tamaño equivocados', () => {
+    expect(headerMediaFileError('IMAGE', { type: 'image/webp', size: MB })).toBe('El archivo debe ser JPG o PNG.')
+    expect(headerMediaFileError('IMAGE', { type: 'image/jpeg', size: 6 * MB })).toBe('El archivo pesa más de 5 MB.')
+    expect(headerMediaFileError('TEXT', { type: 'image/png', size: MB })).not.toBeNull()
+  })
+})
+
+describe('metaErrorMessage', () => {
+  it('traduce los códigos de Meta conocidos', () => {
+    expect(metaErrorMessage('131042 Business eligibility payment issue: currency is not configured.'))
+      .toBe('Tu cuenta de WhatsApp Business no tiene método de pago en Meta.')
+    expect(metaErrorMessage('(#131053) Media upload error')).toBe('Meta no pudo usar el archivo del encabezado.')
+  })
+  it('deja el texto original si no lo reconoce', () => {
+    expect(metaErrorMessage('Algo raro')).toBe('Algo raro')
+    expect(metaErrorMessage(null)).toBe('Meta no entregó el mensaje.')
+  })
+})
+
+describe('campaignSearchPattern', () => {
+  it('sin texto no busca', () => {
+    expect(campaignSearchPattern('   ')).toBeNull()
+  })
+  it('envuelve en comodines y quita lo que rompe el filtro', () => {
+    expect(campaignSearchPattern(' Buen Fin, 50% (dic) ')).toBe('*Buen Fin 50 dic*')
+  })
+})
+
+describe('templateFieldErrors', () => {
+  const t = toCampaignTemplate({
+    name: 'promo', language: 'es_MX', status: 'APPROVED', category: 'MARKETING',
+    components: [
+      { type: 'HEADER', format: 'IMAGE' },
+      { type: 'BODY', text: 'Hola {{1}}, {{2}}' },
+    ],
+  })!
+  it('marca cada campo que falta', () => {
+    const e = templateFieldErrors(t, { body: { '1': 'Ana' } })
+    expect(e.media).toMatch(/Sube el archivo/)
+    expect(e.body).toEqual({ '1': null, '2': 'Escribe el valor de {{2}}.' })
+  })
+  it('enlace sin https', () => {
+    expect(templateFieldErrors(t, { header_media_url: 'http://x.com/a.jpg' }).media).toMatch(/https/)
+  })
+  it('todo lleno', () => {
+    const e = templateFieldErrors(t, { header_media_url: 'https://x.com/a.jpg', body: { '1': 'Ana', '2': 'hoy' } })
+    expect(e.media).toBeNull()
+    expect(Object.values(e.body).every(v => v === null)).toBe(true)
+  })
+})
+
+describe('campaignNameError', () => {
+  it('pide nombre', () => {
+    expect(campaignNameError('  ')).toMatch(/nombre/)
+    expect(campaignNameError('ab')).toMatch(/corto/)
+    expect(campaignNameError('Buen Fin')).toBeNull()
   })
 })

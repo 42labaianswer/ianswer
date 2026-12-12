@@ -3,7 +3,7 @@
 // ============================================================================
 // src/app/(public)/page.tsx — Home
 // ----------------------------------------------------------------------------
-// Paleta: slate-950 + lime-400 + cream. Vibe editorial Linear/Vercel.
+// Paleta: slate-950 + brand-400 + cream. Vibe editorial Linear/Vercel.
 // Animaciones scroll-reveal en cada sección.
 // ============================================================================
 
@@ -46,14 +46,14 @@ export default async function HomePage() {
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
         {/* Trama sutil de fondo */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_#A3E63522,_transparent_60%)] pointer-events-none" />
-        <div className="absolute top-32 -left-32 w-96 h-96 bg-lime-200/30 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
+        <div className="absolute top-32 -left-32 w-96 h-96 bg-brand-200/30 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-12 md:pt-24 pb-20 md:pb-32">
 
           <Reveal>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full mb-8">
-              <span className="h-1.5 w-1.5 bg-lime-400 rounded-full animate-pulse" />
+              <span className="h-1.5 w-1.5 bg-brand-400 rounded-full animate-pulse" />
               <span className="text-[11px] font-bold text-slate-700 tracking-wide uppercase">
                 {s(settings, 'hero_eyebrow', 'Asistentes AI por WhatsApp')}
               </span>
@@ -92,11 +92,11 @@ export default async function HomePage() {
 
           <Reveal delay={400}>
             <div className="mt-12 md:mt-16 flex items-center gap-3 text-xs text-slate-500">
-              <Check size={14} className="text-lime-600" /> Sin cargos en la prueba
+              <Check size={14} className="text-brand-600" /> Sin cargos en la prueba
               <span className="text-slate-300">·</span>
-              <Check size={14} className="text-lime-600" /> Prueba gratis
+              <Check size={14} className="text-brand-600" /> Prueba gratis
               <span className="text-slate-300">·</span>
-              <Check size={14} className="text-lime-600" /> Cancela cuando quieras
+              <Check size={14} className="text-brand-600" /> Cancela cuando quieras
             </div>
           </Reveal>
         </div>
@@ -108,7 +108,7 @@ export default async function HomePage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8">
             <Reveal>
               <div className="max-w-2xl mb-16">
-                <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+                <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
                   Plataforma
                 </p>
                 <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05] mb-5">
@@ -129,7 +129,7 @@ export default async function HomePage() {
                       href={`/funciones#${f.slug}`}
                       className="group bg-white hover:bg-slate-50 p-8 md:p-10 transition-all h-full block"
                     >
-                      <div className="h-11 w-11 bg-lime-100 text-slate-950 rounded-xl flex items-center justify-center mb-6 group-hover:bg-lime-400 transition-colors">
+                      <div className="h-11 w-11 bg-brand-100 text-brand-700 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-600 group-hover:text-white transition-colors">
                         <Icon size={20} strokeWidth={2.2} />
                       </div>
                       <h3 className="text-xl font-bold text-slate-950 tracking-tight mb-2">
@@ -156,7 +156,7 @@ export default async function HomePage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8">
             <Reveal>
               <div className="max-w-2xl mb-16">
-                <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+                <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
                   Por industria
                 </p>
                 <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05] mb-5">
@@ -216,7 +216,7 @@ export default async function HomePage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8">
             <Reveal>
               <div className="max-w-2xl mb-16">
-                <p className="text-xs font-bold text-lime-400 uppercase tracking-[0.2em] mb-4">
+                <p className="text-xs font-bold text-brand-400 uppercase tracking-[0.2em] mb-4">
                   Setup
                 </p>
                 <h2 className="text-4xl md:text-6xl font-black text-white tracking-[-0.02em] leading-[1.05]">
@@ -229,7 +229,7 @@ export default async function HomePage() {
               {steps.map((step: any, idx: number) => (
                 <Reveal key={idx} delay={idx * 120}>
                   <div className="relative">
-                    <p className="text-[8rem] md:text-[10rem] font-black text-lime-400/15 leading-none mb-2 -ml-2">
+                    <p className="text-[8rem] md:text-[10rem] font-black text-brand-400/15 leading-none mb-2 -ml-2">
                       {step.number}
                     </p>
                     <h3 className="text-2xl font-bold text-white tracking-tight mb-3">
@@ -252,7 +252,7 @@ export default async function HomePage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8">
             <Reveal>
               <div className="text-center max-w-2xl mx-auto mb-16">
-                <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">
+                <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">
                   Casos reales
                 </p>
                 <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05]">
@@ -266,7 +266,7 @@ export default async function HomePage() {
                 <Reveal key={t.id} delay={idx * 80}>
                   <div className="bg-[#FAFAF7] border border-slate-200 rounded-3xl p-7 h-full flex flex-col">
                     <div className="mb-6">
-                      <Sparkles size={16} className="text-lime-500" />
+                      <Sparkles size={16} className="text-brand-500" />
                     </div>
                     <p className="text-base text-slate-800 font-medium leading-relaxed flex-1 mb-6">
                       "{t.quote}"

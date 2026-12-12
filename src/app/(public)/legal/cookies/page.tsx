@@ -118,7 +118,7 @@ export default async function CookiesPage() {
           body: (
             <p>
               Dudas sobre cookies: <strong className="text-slate-900">
-                <a href={`mailto:${contactEmail}`} className="text-lime-700 font-bold hover:underline">{contactEmail}</a>
+                <a href={`mailto:${contactEmail}`} className="text-brand-700 font-bold hover:underline">{contactEmail}</a>
               </strong>
             </p>
           )

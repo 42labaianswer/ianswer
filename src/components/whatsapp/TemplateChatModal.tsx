@@ -1,8 +1,8 @@
 'use client'
 
 // Plantilla aprobada a un solo cliente desde el chat de Mensajes (ventana de
-// 24 h cerrada). La envía /api/messages/template, que gasta del mismo saldo
-// de mensajes de marketing que Campañas.
+// 24 h cerrada). La envía /api/messages/template, que cuenta contra el mismo
+// límite mensual de envíos que Campañas. Meta cobra cada plantilla al cliente.
 
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -10,11 +10,13 @@ import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { AlertCircle, FileText, Image as ImageIcon, Loader2, Lock, Send, X } from 'lucide-react'
 import { useCampaignsLocked } from '../../hooks/useCampaignAccess'
+import HeaderMediaInput from './HeaderMediaInput'
+import MetaBillingConsent from './MetaBillingConsent'
 import { useIsAdmin } from '../../hooks/useIsAdmin'
 import { fillVars, templateParamsError, whatsappManagerTemplatesUrl, type CampaignTemplate, type TemplateParams } from '../../lib/campaigns'
 
 interface Usage { used: number; limit: number; remaining: number }
-interface TemplatesResponse { whatsapp_connected: boolean; waba_id: string | null; templates: CampaignTemplate[]; usage: Usage }
+interface TemplatesResponse { whatsapp_connected: boolean; waba_id: string | null; templates: CampaignTemplate[]; usage: Usage; meta_billing_accepted?: boolean }
 
 type Categoria = 'todas' | 'MARKETING' | 'UTILITY'
 const CATEGORIAS: { key: Categoria; label: string }[] = [
@@ -53,7 +55,7 @@ export default function TemplateChatModal({ contactId, contactName, onClose, onS
   const [selectedKey, setSelectedKey] = useState('')
   const [params, setParams] = useState<TemplateParams>({})
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['chat-templates'],
     enabled: !bloqueado,
     staleTime: 60 * 1000,
@@ -101,7 +103,7 @@ export default function TemplateChatModal({ contactId, contactName, onClose, onS
   const blocker = !template
     ? 'Elige una plantilla.'
     : paramsError
-      ?? (remaining !== null && remaining <= 0 ? 'Ya no te quedan mensajes de plantilla en este periodo.' : null)
+      ?? (remaining !== null && remaining <= 0 ? 'Llegaste al límite de envíos de plantillas de este periodo.' : null)
 
   return (
     <div
@@ -136,14 +138,11 @@ export default function TemplateChatModal({ contactId, contactName, onClose, onS
             </span>
             <h3 className="text-base font-black text-slate-900">Las plantillas vienen en el plan Pro</h3>
             <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-              Para escribirle a un cliente después de 24 h necesitas mensajes de marketing. Pro los incluye; en tu plan
-              puedes comprar un paquete.
+              Con Pro puedes escribirle a un cliente después de 24 h con una plantilla aprobada. Meta cobra cada plantilla
+              directamente a tu cuenta de WhatsApp Business.
             </p>
-            <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-              <Link href="/dashboard/addons" className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800">
-                Comprar mensajes
-              </Link>
-              <Link href="/dashboard/plans" className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">
+            <div className="mt-6 flex justify-center">
+              <Link href="/dashboard/plans" className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800">
                 Ver planes
               </Link>
             </div>
@@ -160,6 +159,8 @@ export default function TemplateChatModal({ contactId, contactName, onClose, onS
                   Conecta tu número de WhatsApp en{' '}
                   <Link href="/dashboard/connectivity" className="font-bold underline">Conectividad</Link> para usar plantillas.
                 </p>
+              ) : data.meta_billing_accepted === false ? (
+                <MetaBillingConsent compact onAccepted={() => void refetch()} />
               ) : templates.length === 0 ? (
                 <p className="text-sm text-slate-600">
                   No tienes plantillas aprobadas. Créalas en{' '}
@@ -221,11 +222,11 @@ export default function TemplateChatModal({ contactId, contactName, onClose, onS
                     <div className="space-y-3">
                       <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Contenido</p>
                       {template.headerFormat && MEDIA_LABEL[template.headerFormat] && (
-                        <VarInput
-                          label={`Enlace del ${MEDIA_LABEL[template.headerFormat]} del encabezado (https)`}
-                          value={params.header_media_url ?? ''}
-                          placeholder="https://"
-                          onChange={val => setParams(p => ({ ...p, header_media_url: val }))}
+                        <HeaderMediaInput
+                          key={selectedKey}
+                          format={template.headerFormat as 'IMAGE' | 'VIDEO' | 'DOCUMENT'}
+                          url={params.header_media_url ?? ''}
+                          onChange={url => setParams(p => ({ ...p, header_media_url: url }))}
                         />
                       )}
                       {template.headerVars.map(v => (

@@ -126,7 +126,7 @@ const GROUPS: { key: GroupKey; label: string }[] = [
 const ROWS: RowDef[] = [
   { key: 'ai_replies', group: 'messages', label: 'Respuestas de IA al mes', cell: p => num(aiRepliesOf(p)), always: true },
   { key: 'reminders', group: 'messages', label: 'Recordatorios de cita al mes', cell: p => num(p.max_reminders_per_month), always: true },
-  { key: 'campaigns', group: 'messages', label: 'Mensajes de marketing incluidos', cell: p => num(p.max_campaign_messages_per_month) },
+  { key: 'campaigns', group: 'messages', label: 'Campañas de WhatsApp (Meta cobra cada mensaje)', cell: p => flag((p.max_campaign_messages_per_month ?? 0) > 0) },
   { key: 'users', group: 'capacity', label: 'Usuarios', cell: p => num(usersOf(p)), always: true },
   { key: 'channels', group: 'capacity', label: 'Canales', cell: channelsCell, always: true },
   { key: 'locations', group: 'capacity', label: 'Sucursales', cell: p => num(p.max_locations) },
@@ -144,7 +144,7 @@ const ROWS: RowDef[] = [
     cell: p => { const t = feat(p).team; return t === 'per_branch' ? text('Por sucursal') : flag(t === true) } },
   { key: 'escalation', group: 'features', label: 'Escala a humano en urgencias', always: true, present: has('escalation'),
     cell: p => flag(feat(p).escalation) },
-  { key: 'addons', group: 'features', label: 'Add-ons (mensajes extra y marketing)', always: true, present: has('addons'),
+  { key: 'addons', group: 'features', label: 'Add-ons (respuestas de IA y recordatorios extra)', always: true, present: has('addons'),
     cell: p => flag(feat(p).addons) },
   { key: 'import_contacts', group: 'features', label: 'Importar contactos', present: has('import_contacts'),
     cell: p => flag(feat(p).import_contacts) },

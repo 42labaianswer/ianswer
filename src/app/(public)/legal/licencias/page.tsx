@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const enlace = 'text-lime-700 font-bold hover:underline'
+const enlace = 'text-brand-700 font-bold hover:underline'
 
 export default async function LicenciasPage() {
   const { brandName } = await loadLegalConfig()

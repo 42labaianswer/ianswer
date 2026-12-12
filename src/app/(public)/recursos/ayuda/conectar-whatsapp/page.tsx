@@ -27,7 +27,7 @@ export default function ConectarWhatsAppPage() {
       <article className="max-w-3xl mx-auto px-4 md:px-8 py-12 md:py-20">
 
         <header className="mb-12">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-lime-600 mb-3">
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-brand-600 mb-3">
             Guía · 8 min de lectura
           </p>
           <h1 className="text-3xl md:text-5xl font-black text-slate-950 leading-[1.05] tracking-tight mb-4">
@@ -98,7 +98,7 @@ export default function ConectarWhatsAppPage() {
         <Section id="paso-2" title="3. Conectar tu WhatsApp Business desde  {brandName}">
           <p className="mb-5">Esta es la parte más rápida: te tomará 10 minutos.</p>
           <Step number={1}>
-            Entra a tu dashboard de  {brandName} y ve a <Link href="/dashboard/whatsapp" className="text-lime-700 font-bold hover:underline">WhatsApp Business</Link>.
+            Entra a tu dashboard de  {brandName} y ve a <Link href="/dashboard/whatsapp" className="text-brand-700 font-bold hover:underline">WhatsApp Business</Link>.
           </Step>
           <Step number={2}>
             Haz click en el botón verde <strong>"Conectar con Facebook"</strong>. Se abrirá un popup oficial de Meta.
@@ -226,7 +226,7 @@ export default function ConectarWhatsAppPage() {
             href="https://wa.me/529997012393?text=Hola,%20quiero%20agendar%20llamada%20para%20conectar%20WhatsApp"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 bg-lime-400 hover:bg-lime-300 text-slate-950 rounded-2xl font-black text-sm transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-black text-sm transition-colors"
           >
             Agendar llamada gratuita
             <ArrowRight size={16} />
@@ -267,7 +267,7 @@ function Step({ number, children }: any) {
 function ChecklistItem({ children }: any) {
   return (
     <div className="flex gap-3 mb-3">
-      <CheckCircle2 size={18} className="text-lime-600 shrink-0 mt-0.5" />
+      <CheckCircle2 size={18} className="text-brand-600 shrink-0 mt-0.5" />
       <div className="flex-1 text-slate-700 font-medium leading-relaxed">{children}</div>
     </div>
   )
@@ -275,7 +275,7 @@ function ChecklistItem({ children }: any) {
 
 function ExternalLinkText({ href, children }: any) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline inline-flex items-center gap-0.5">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline inline-flex items-center gap-0.5">
       {children}
       <ExternalLink size={12} />
     </a>
@@ -284,8 +284,8 @@ function ExternalLinkText({ href, children }: any) {
 
 function CalloutTip({ children }: any) {
   return (
-    <div className="mt-3 bg-lime-50 border border-lime-200 rounded-xl p-3 flex gap-2.5">
-      <Info size={16} className="text-lime-700 shrink-0 mt-0.5" />
+    <div className="mt-3 bg-brand-50 border border-brand-200 rounded-xl p-3 flex gap-2.5">
+      <Info size={16} className="text-brand-700 shrink-0 mt-0.5" />
       <p className="text-sm text-slate-700 font-medium m-0">{children}</p>
     </div>
   )

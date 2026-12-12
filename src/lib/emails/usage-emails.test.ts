@@ -40,7 +40,7 @@ describe('buildUsageAlertEmail', () => {
     expect(reminders.text).toContain('Los recordatorios de cita quedaron en pausa.')
 
     const marketing = buildUsageAlertEmail({ ...base, metric: 'campaign_messages' })
-    expect(marketing.subject).toBe('Llevas el 80% de tus mensajes de marketing')
+    expect(marketing.subject).toBe('Llevas el 80% de tus envíos de campañas')
     expect(marketing.text).toContain('ya no se podrán enviar más campañas')
   })
 

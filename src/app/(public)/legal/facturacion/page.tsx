@@ -53,7 +53,7 @@ export default async function FacturacionPage() {
           <div className="space-y-3">
             <Step number={1}>
               <strong>Inicia sesión</strong> en tu cuenta de {brandName} y ve a{' '}
-              <Link href="/dashboard/billing/datos-fiscales" className="text-lime-700 font-bold hover:underline">
+              <Link href="/dashboard/billing/datos-fiscales" className="text-brand-700 font-bold hover:underline">
                 Billing → Datos Fiscales
               </Link>.
             </Step>
@@ -133,7 +133,7 @@ export default async function FacturacionPage() {
           <h2 className="text-xl font-black text-slate-950 mb-4">Cancelaciones de facturas</h2>
           <p className="text-slate-700 font-medium leading-relaxed mb-3">
             Si necesitas cancelar una factura ya timbrada (por ejemplo, datos fiscales incorrectos),
-            escríbenos a <a href={`mailto:${billingEmail}`} className="text-lime-700 font-bold hover:underline">{billingEmail}</a> dentro
+            escríbenos a <a href={`mailto:${billingEmail}`} className="text-brand-700 font-bold hover:underline">{billingEmail}</a> dentro
             de los <strong>72 horas siguientes a la emisión</strong>.
           </p>
           <p className="text-slate-700 font-medium leading-relaxed">
@@ -173,7 +173,7 @@ export default async function FacturacionPage() {
             </p>
             <a
               href={`mailto:${billingEmail}`}
-              className="inline-flex items-center gap-2 px-5 py-3 bg-lime-400 hover:bg-lime-300 text-slate-950 rounded-2xl font-black text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-black text-sm transition-colors"
             >
               <FileText size={14} />
               {billingEmail}
@@ -203,7 +203,7 @@ function Step({ number, children }: { number: number; children: React.ReactNode 
 function ChecklistItem({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <CheckCircle2 size={18} className="text-lime-600 shrink-0 mt-0.5" />
+      <CheckCircle2 size={18} className="text-brand-600 shrink-0 mt-0.5" />
       <div className="flex-1 text-slate-700 font-medium leading-relaxed">{children}</div>
     </div>
   )

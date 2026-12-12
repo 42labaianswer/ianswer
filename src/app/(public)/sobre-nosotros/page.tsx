@@ -22,12 +22,12 @@ export default function SobreNosotrosPage() {
     <div className="bg-[#FAFAF7] text-slate-950">
 
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto px-4 md:px-8 pt-12 md:pt-24 pb-16">
           <Reveal>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full mb-8">
-              <Sparkles size={12} className="text-lime-500" />
+              <Sparkles size={12} className="text-brand-500" />
               <span className="text-[11px] font-bold text-slate-700 tracking-wide uppercase">Sobre nosotros</span>
             </div>
           </Reveal>
@@ -48,7 +48,7 @@ export default function SobreNosotrosPage() {
         <div className="max-w-5xl mx-auto px-4 md:px-8">
           <Reveal>
             <div className="max-w-2xl mb-16">
-              <p className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em] mb-4">Nuestros valores</p>
+              <p className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-4">Nuestros valores</p>
               <h2 className="text-4xl md:text-6xl font-black text-slate-950 tracking-[-0.02em] leading-[1.05]">Por qué construimos.</h2>
             </div>
           </Reveal>
@@ -57,7 +57,7 @@ export default function SobreNosotrosPage() {
             {VALORES.map((v, idx) => (
               <Reveal key={idx} delay={idx * 80}>
                 <div className="bg-[#FAFAF7] border border-slate-200 rounded-3xl p-7 h-full">
-                  <div className="h-11 w-11 bg-lime-100 text-slate-950 rounded-xl flex items-center justify-center mb-5">
+                  <div className="h-11 w-11 bg-brand-100 text-slate-950 rounded-xl flex items-center justify-center mb-5">
                     <v.icon size={20} strokeWidth={2.2} />
                   </div>
                   <h3 className="text-xl font-bold text-slate-950 tracking-tight mb-2">{v.title}</h3>

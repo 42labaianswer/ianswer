@@ -28,7 +28,7 @@ export interface UsageAlertEmailParams {
 const LABELS: Record<UsageMetric, string> = {
   ai_replies: 'respuestas de IA',
   reminders: 'recordatorios',
-  campaign_messages: 'mensajes de marketing',
+  campaign_messages: 'envíos de campañas',
 };
 
 const AT_LIMIT: Record<UsageMetric, string> = {

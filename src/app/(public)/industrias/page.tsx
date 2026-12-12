@@ -27,12 +27,12 @@ export default async function IndustriasPage() {
   return (
     <div className="bg-[#FAFAF7] text-slate-950">
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#A3E63522,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_#5B2BE81A,_transparent_60%)] pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 md:px-8 pt-16 md:pt-28 pb-20 md:pb-24">
           <Reveal>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-slate-200 rounded-full mb-8">
-              <Sparkles size={12} className="text-lime-500" />
+              <Sparkles size={12} className="text-brand-500" />
               <span className="text-[11px] font-bold text-slate-700 tracking-wide uppercase">
                 Industrias
               </span>

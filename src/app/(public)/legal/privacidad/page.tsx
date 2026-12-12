@@ -50,8 +50,8 @@ export default async function PrivacidadPage() {
                 <li><strong>Nombre/razón social</strong>: {legal_name}</li>
                 <li><strong>Marca comercial</strong>: {brandName}</li>
                 <li><strong>Domicilio</strong>: {contact_address}</li>
-                <li><strong>Email</strong>: <a href={`mailto:${dpo_email}`} className="text-lime-700 font-bold hover:underline">{dpo_email}</a> (oficial de protección de datos)</li>
-                <li><strong>Sitio web</strong>: <a href={website_url} className="text-lime-700 font-bold hover:underline">{website_url}</a></li>
+                <li><strong>Email</strong>: <a href={`mailto:${dpo_email}`} className="text-brand-700 font-bold hover:underline">{dpo_email}</a> (oficial de protección de datos)</li>
+                <li><strong>Sitio web</strong>: <a href={website_url} className="text-brand-700 font-bold hover:underline">{website_url}</a></li>
               </ul>
               <p className="mt-3">Este Aviso de Privacidad aplica a todos los datos personales que recopilamos a través del sitio web {brandName}, el dashboard del producto, las APIs, y cualquier servicio relacionado.</p>
             </>
@@ -130,7 +130,7 @@ export default async function PrivacidadPage() {
                 <li>Análisis estadísticos agregados (anónimos)</li>
                 <li>Mejorar el producto con datos agregados</li>
               </ul>
-              <p className="mt-3">Para oponerte a las finalidades secundarias, escríbenos a <a href={`mailto:${dpo_email}`} className="text-lime-700 font-bold hover:underline">{dpo_email}</a> con el asunto "OPT-OUT MARKETING".</p>
+              <p className="mt-3">Para oponerte a las finalidades secundarias, escríbenos a <a href={`mailto:${dpo_email}`} className="text-brand-700 font-bold hover:underline">{dpo_email}</a> con el asunto "OPT-OUT MARKETING".</p>
             </>
           )
         },
@@ -211,7 +211,7 @@ export default async function PrivacidadPage() {
               </div>
 
               <p className="mt-4">Todos nuestros proveedores cumplen con estándares internacionales de seguridad (SOC 2, ISO 27001, GDPR, PCI-DSS según aplique).</p>
-              <p className="mt-3">Para transferencias internacionales fuera de México, nos basamos en las cláusulas estándar de los proveedores. Puedes solicitar copia de los acuerdos de procesamiento a <a href={`mailto:${dpo_email}`} className="text-lime-700 font-bold hover:underline">{dpo_email}</a>.</p>
+              <p className="mt-3">Para transferencias internacionales fuera de México, nos basamos en las cláusulas estándar de los proveedores. Puedes solicitar copia de los acuerdos de procesamiento a <a href={`mailto:${dpo_email}`} className="text-brand-700 font-bold hover:underline">{dpo_email}</a>.</p>
 
               <p className="mt-3"><strong>NO compartimos tus datos con:</strong></p>
               <ul className="list-disc ml-5 space-y-1.5 mt-1">
@@ -269,11 +269,11 @@ export default async function PrivacidadPage() {
               <p>Tienes dos opciones:</p>
               <ol className="list-decimal ml-5 space-y-1.5 mt-2">
                 <li>
-                  <strong>Formulario público</strong>: usa nuestro <a href="/legal/eliminar-datos" className="text-lime-700 font-bold hover:underline">formulario de eliminación de datos</a> para
+                  <strong>Formulario público</strong>: usa nuestro <a href="/legal/eliminar-datos" className="text-brand-700 font-bold hover:underline">formulario de eliminación de datos</a> para
                   solicitar el borrado completo de tu información de manera autoservicio.
                 </li>
                 <li>
-                  <strong>Email directo</strong>: escríbenos a <a href={`mailto:${dpo_email}`} className="text-lime-700 font-bold hover:underline">{dpo_email}</a> con:
+                  <strong>Email directo</strong>: escríbenos a <a href={`mailto:${dpo_email}`} className="text-brand-700 font-bold hover:underline">{dpo_email}</a> con:
                   <ol className="list-decimal ml-5 space-y-1 mt-1">
                     <li>Tu nombre completo y email registrado</li>
                     <li>El derecho que quieres ejercer</li>
@@ -283,7 +283,7 @@ export default async function PrivacidadPage() {
                 </li>
               </ol>
               <p className="mt-3">Responderemos en máximo <strong>20 días hábiles</strong>. Si tu solicitud es procedente, ejecutamos en máximo 15 días hábiles adicionales.</p>
-              <p className="mt-3">Si no estás conforme con nuestra respuesta, puedes acudir al <a href="https://home.inai.org.mx/" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">INAI (Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales)</a>.</p>
+              <p className="mt-3">Si no estás conforme con nuestra respuesta, puedes acudir al <a href="https://home.inai.org.mx/" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">INAI (Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales)</a>.</p>
             </>
           )
         },
@@ -373,7 +373,7 @@ export default async function PrivacidadPage() {
           title: '10. Cookies y tecnologías similares',
           body: (
             <>
-              <p>Usamos cookies y tecnologías similares en el sitio web. El detalle completo está en nuestra <a href="/legal/cookies" className="text-lime-700 font-bold hover:underline">Política de Cookies</a>.</p>
+              <p>Usamos cookies y tecnologías similares en el sitio web. El detalle completo está en nuestra <a href="/legal/cookies" className="text-brand-700 font-bold hover:underline">Política de Cookies</a>.</p>
               <p className="mt-3">En resumen:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
                 <li><strong>Cookies esenciales</strong>: para mantener tu sesión iniciada (no requieren consentimiento)</li>
@@ -422,9 +422,9 @@ export default async function PrivacidadPage() {
             <>
               <p>Para cualquier consulta sobre privacidad o ejercicio de derechos:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
-                <li>Email: <a href={`mailto:${dpo_email}`} className="text-lime-700 font-bold hover:underline">{dpo_email}</a></li>
+                <li>Email: <a href={`mailto:${dpo_email}`} className="text-brand-700 font-bold hover:underline">{dpo_email}</a></li>
                 {whatsapp_number && (
-                  <li>WhatsApp: <a href={`https://wa.me/${whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">{formatWhatsApp(whatsapp_number)}</a></li>
+                  <li>WhatsApp: <a href={`https://wa.me/${whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">{formatWhatsApp(whatsapp_number)}</a></li>
                 )}
                 <li>Domicilio: {contact_address}</li>
               </ul>

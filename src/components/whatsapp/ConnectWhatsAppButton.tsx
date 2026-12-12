@@ -64,13 +64,15 @@ interface Props {
   coexistence?: boolean
   /** Texto del botón */
   label?: string
+  /** Bloquea el botón (por ejemplo, hasta aceptar un aviso) */
+  disabled?: boolean
   /** Si el SDK aún no está cargado, mostrar este texto */
   className?: string
 }
 
 export default function ConnectWhatsAppButton({
   onSuccess, onError, variant = 'primary', coexistence = false,
-  label = 'Conectar con Facebook', className = ''
+  label = 'Conectar con Facebook', className = '', disabled = false
 }: Props) {
   const [working, setWorking]     = useState(false)
   const [errorMsg, setErrorMsg]   = useState<string | null>(null)
@@ -277,7 +279,7 @@ export default function ConnectWhatsAppButton({
     <div className={className}>
       <button
         onClick={handleClick}
-        disabled={working}
+        disabled={working || disabled}
         className={`w-full md:w-auto px-6 py-4 ${baseClasses} disabled:opacity-50 disabled:cursor-not-allowed rounded-2xl font-black text-base transition-colors inline-flex items-center justify-center gap-3`}
       >
         {working ? (

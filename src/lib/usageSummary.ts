@@ -45,8 +45,8 @@ export const USAGE_METRICS: { key: UsageMetricKey; label: string; inSentence: st
   },
   {
     key: 'campaign_messages',
-    label: 'Mensajes de marketing',
-    inSentence: 'mensajes de marketing',
+    label: 'Envíos de campañas',
+    inSentence: 'envíos de campañas',
     atLimit: 'Ya no puedes enviar más campañas en este periodo.',
   },
 ]

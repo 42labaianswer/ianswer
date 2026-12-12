@@ -39,9 +39,9 @@ export default async function UsoAceptablePage() {
               <p>Esta política aplica a todos los usuarios del Servicio. Al usar {brandName} aceptas:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
                 <li>Esta Política de Uso Aceptable</li>
-                <li>La <a href="https://business.whatsapp.com/policy" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">WhatsApp Business Messaging Policy</a></li>
-                <li>La <a href="https://www.whatsapp.com/legal/business-policy/" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">WhatsApp Commerce Policy</a></li>
-                <li>Los <a href="https://www.facebook.com/communitystandards/" target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">Community Standards de Meta</a></li>
+                <li>La <a href="https://business.whatsapp.com/policy" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">WhatsApp Business Messaging Policy</a></li>
+                <li>La <a href="https://www.whatsapp.com/legal/business-policy/" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">WhatsApp Commerce Policy</a></li>
+                <li>Los <a href="https://www.facebook.com/communitystandards/" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">Community Standards de Meta</a></li>
               </ul>
             </>
           )
@@ -245,7 +245,7 @@ export default async function UsoAceptablePage() {
                 <li><strong>Reporte a Meta</strong>: en casos graves estamos obligados a notificar a Meta</li>
                 <li><strong>Reporte a autoridades</strong>: si la actividad es ilegal</li>
               </ul>
-              <p className="mt-3">Las decisiones de {brandName} son finales pero puedes apelar escribiendo a <a href={`mailto:${legal_email}`} className="text-lime-700 font-bold hover:underline">{legal_email}</a>.</p>
+              <p className="mt-3">Las decisiones de {brandName} son finales pero puedes apelar escribiendo a <a href={`mailto:${legal_email}`} className="text-brand-700 font-bold hover:underline">{legal_email}</a>.</p>
             </>
           )
         },
@@ -256,9 +256,9 @@ export default async function UsoAceptablePage() {
             <>
               <p>Si detectas un cliente de {brandName} violando esta política, repórtalo a:</p>
               <ul className="list-disc ml-5 space-y-1.5 mt-2">
-                <li>Email: <a href={`mailto:${abuse_email}`} className="text-lime-700 font-bold hover:underline">{abuse_email}</a></li>
+                <li>Email: <a href={`mailto:${abuse_email}`} className="text-brand-700 font-bold hover:underline">{abuse_email}</a></li>
                 {whatsapp_number && (
-                  <li>WhatsApp: <a href={`https://wa.me/${whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-lime-700 font-bold hover:underline">{formatWhatsApp(whatsapp_number)}</a></li>
+                  <li>WhatsApp: <a href={`https://wa.me/${whatsapp_number}`} target="_blank" rel="noopener noreferrer" className="text-brand-700 font-bold hover:underline">{formatWhatsApp(whatsapp_number)}</a></li>
                 )}
               </ul>
               <p className="mt-3">Investigamos cada reporte en menos de 48 horas hábiles. Tu identidad permanece confidencial.</p>

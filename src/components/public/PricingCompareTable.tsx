@@ -2,7 +2,7 @@
 // src/components/public/PricingCompareTable.tsx
 // ----------------------------------------------------------------------------
 // "Compara los planes" de /precios. Mismas filas que la comparativa de
-// Mi Plan (compareGroups), con el estilo de la landing: slate + lime, y la
+// Mi Plan (compareGroups), con el estilo de la landing: slate + morado de la marca, y la
 // columna del plan recomendado resaltada. En celular la tabla se desplaza de
 // lado con la columna de etiquetas fija.
 // ============================================================================
@@ -21,7 +21,7 @@ export default function PricingCompareTable({ plans, recommendedSlug, billing }:
   if (plans.length === 0) return null
   const groups = compareGroups(plans)
   const isRec = (p: ComparablePlan) => p.slug === recommendedSlug || p.tier === recommendedSlug
-  const colBg = (p: ComparablePlan) => (isRec(p) ? 'bg-lime-50/70' : '')
+  const colBg = (p: ComparablePlan) => (isRec(p) ? 'bg-brand-50/70' : '')
 
   return (
     <div className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
@@ -35,7 +35,7 @@ export default function PricingCompareTable({ plans, recommendedSlug, billing }:
               {plans.map(p => (
                 <th key={p.slug} className={`p-4 md:p-6 text-center align-bottom border-b border-slate-200 ${colBg(p)}`}>
                   {isRec(p) && (
-                    <span className="inline-block mb-2 px-2.5 py-0.5 bg-lime-400 text-slate-950 text-[9px] font-black uppercase tracking-[0.15em] rounded-full">
+                    <span className="inline-block mb-2 px-2.5 py-0.5 bg-brand-600 text-white text-[9px] font-black uppercase tracking-[0.15em] rounded-full">
                       Más popular
                     </span>
                   )}
@@ -85,7 +85,7 @@ function GroupRows({
     <>
       <tr>
         <td className="sticky left-0 z-10 bg-[#FAFAF7] px-5 md:px-6 pt-6 pb-3 border-b border-slate-200">
-          <span className="text-xs font-bold text-lime-600 uppercase tracking-[0.2em]">{label}</span>
+          <span className="text-xs font-bold text-brand-600 uppercase tracking-[0.2em]">{label}</span>
         </td>
         {plans.map(p => (
           <td key={p.slug} className="bg-[#FAFAF7] border-b border-slate-200" />
@@ -100,7 +100,7 @@ function GroupRows({
             <td key={plans[i].slug} className={`px-3 py-4 text-center border-b border-slate-100 ${colBg(plans[i])}`}>
               {c.kind === 'text' && <span className="font-bold text-slate-950 leading-snug">{c.value}</span>}
               {c.kind === 'yes' && (
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-lime-100 text-lime-700" aria-label="Incluido">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-100 text-brand-700" aria-label="Incluido">
                   <Check size={14} strokeWidth={3} />
                 </span>
               )}

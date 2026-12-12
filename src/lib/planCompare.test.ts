@@ -60,9 +60,9 @@ describe('compareRows', () => {
     expect(usersOf(plan({ max_internal_users: 0, max_team_members: 7 }))).toBe(7)
     expect(aiRepliesOf(lite)).toBe(500)
   })
-  it('0 o vacío se muestra como no incluido', () => {
+  it('campañas sale como sí o no, sin cantidad', () => {
     const rows = compareRows([lite, growth])
-    expect(rows.find(r => r.key === 'campaigns')!.cells[0]).toEqual({ kind: 'no' })
+    expect(rows.find(r => r.key === 'campaigns')!.cells).toEqual([{ kind: 'no' }, { kind: 'yes' }])
   })
   it('los flags salen como sí o no', () => {
     const rows = compareRows([lite, growth])

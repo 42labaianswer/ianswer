@@ -155,3 +155,16 @@ export async function loadAudience(admin: SupabaseClient, companyId: string, aud
 export function isCampaignLimitDbError(error: { hint?: string | null } | null | undefined): boolean {
   return error?.hint === 'campaign_limit'
 }
+
+/**
+ * La empresa confirmó que tiene método de pago en Meta y aceptó que Meta le
+ * cobra cada plantilla (database/campanas_cobro_meta.sql). Sin esto no se
+ * mandan campañas ni plantillas: Meta las rechazaría con el error 131042.
+ */
+export async function getMetaBillingAccepted(admin: SupabaseClient, companyId: string): Promise<boolean> {
+  const { data } = await admin.from('companies').select('meta_billing_accepted_at').eq('id', companyId).maybeSingle()
+  return !!(data as { meta_billing_accepted_at?: string | null } | null)?.meta_billing_accepted_at
+}
+
+export const META_BILLING_REQUIRED_ERROR =
+  'Antes de mandar plantillas confirma que agregaste tu método de pago en Meta y que aceptas que Meta te cobra cada mensaje.'
