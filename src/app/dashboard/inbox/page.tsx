@@ -84,7 +84,15 @@ type Message = {
   channel?: string | null
   delivery_status?: 'failed' | null
   delivery_error?: string | null
+  template_name?: string | null
 }
+
+// Meta avisa en segundos si no entregó una plantilla. Además del aviso en
+// tiempo real, el chat se vuelve a consultar mientras haya una plantilla
+// reciente sin ese aviso, por si el evento no llega.
+const VIGILAR_PLANTILLA_MS = 2 * 60_000
+const plantillaPorConfirmar = (msgs: Message[] | undefined) =>
+  !!msgs?.some(m => m.template_name && !m.delivery_status && Date.now() - new Date(m.created_at).getTime() < VIGILAR_PLANTILLA_MS)
 
 // Identidad de los canales del negocio (para mostrar #página / @usuario / número)
 type ChannelIdentity = {
@@ -279,6 +287,7 @@ export default function InboxPage() {
     enabled: !!selectedContact?.external_id,
     staleTime: 0,
     refetchOnMount: 'always',
+    refetchInterval: (query) => (plantillaPorConfirmar(query.state.data) ? 5000 : false),
     queryFn: async () => {
       const { data } = await supabase
         .from('messages')
