@@ -152,7 +152,7 @@ describe('headerMediaFileError', () => {
 describe('metaErrorMessage', () => {
   it('traduce los códigos de Meta conocidos', () => {
     expect(metaErrorMessage('131042 Business eligibility payment issue: currency is not configured.'))
-      .toBe('Tu cuenta de WhatsApp Business no tiene método de pago en Meta.')
+      .toBe('Tu cuenta de WhatsApp Business no tiene moneda o tarjeta configurada en Meta.')
     expect(metaErrorMessage('(#131053) Media upload error')).toBe('Meta no pudo usar el archivo del encabezado.')
   })
   it('deja el texto original si no lo reconoce', () => {

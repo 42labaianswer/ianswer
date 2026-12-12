@@ -1,20 +1,19 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  ArrowLeft, ArrowRight, Loader2, User, Phone, Mail, MapPin, AlertTriangle, CheckCircle2, Info, AlertCircle,
-  CreditCard, ExternalLink, Receipt, Check
+  ArrowLeft, ArrowRight, Loader2, User, Phone, Mail, MapPin, AlertTriangle, CheckCircle2, Info, AlertCircle
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { hasDashboardAccess } from '../lib/subscription'
 import ConnectWhatsAppButton from './whatsapp/ConnectWhatsAppButton'
 import AgendasTab from './AgendaTab'
-import { saveMetaBillingAccepted } from './whatsapp/MetaBillingConsent'
-import { META_BILLING_URL, META_MARKETING_PRICE_MXN, META_PRICING_URL } from '../lib/campaigns'
+import { MetaBillingCards, MetaBillingCheck, saveMetaBillingAccepted } from './whatsapp/MetaBillingConsent'
+import CheckCard from './CheckCard'
 import { contactErrors, type ContactData, type ContactField } from '../lib/firstStepsValidation'
 import { useCampaignsLocked } from '../hooks/useCampaignAccess'
 
@@ -311,9 +310,9 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
                     </div>
                   </div>
 
-                  <WizardCheck checked={whatsappWarningRead} onChange={setWhatsappWarningRead}>
+                  <CheckCard checked={whatsappWarningRead} onChange={setWhatsappWarningRead}>
                     Leí el aviso y entiendo cómo conectar mi número.
-                  </WizardCheck>
+                  </CheckCard>
 
                   <div className={`pt-2 grid grid-cols-1 gap-3 ${COEXISTENCIA_ACTIVA ? 'md:grid-cols-2' : ''}`}>
                     <ConnectWhatsAppButton
@@ -357,56 +356,8 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
                 a tu cuenta de WhatsApp Business. Por eso la tarjeta se agrega en Meta, no en iAnswer.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-2xl border-2 border-slate-100 p-6 flex flex-col">
-                  <span className="h-11 w-11 rounded-xl bg-(--ia-accent)/10 text-(--ia-accent) flex items-center justify-center mb-4">
-                    <CreditCard size={20} />
-                  </span>
-                  <p className="text-[10px] font-bold text-(--ia-accent) uppercase tracking-widest">Paso 1</p>
-                  <p className="font-black text-slate-900 mt-1">Agrega tu tarjeta en Meta</p>
-                  <p className="text-sm text-slate-500 font-medium mt-1.5 flex-1">
-                    En Facturación de Meta elige tu cuenta de WhatsApp Business, configura país y moneda, y agrega una tarjeta.
-                  </p>
-                  <a
-                    href={META_BILLING_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-transparent bg-(--ia-accent) text-white text-sm font-bold hover:brightness-110 transition"
-                  >
-                    Abrir Facturación de Meta <ExternalLink size={14} />
-                  </a>
-                </div>
-
-                <div className="rounded-2xl border-2 border-slate-100 p-6 flex flex-col">
-                  <span className="h-11 w-11 rounded-xl bg-(--ia-accent)/10 text-(--ia-accent) flex items-center justify-center mb-4">
-                    <Receipt size={20} />
-                  </span>
-                  <p className="text-[10px] font-bold text-(--ia-accent) uppercase tracking-widest">Paso 2</p>
-                  <p className="font-black text-slate-900 mt-1">Revisa cuánto cuesta</p>
-                  <p className="mt-2 flex items-baseline gap-1.5">
-                    <span className="text-3xl font-black text-slate-900 tracking-tight">
-                      {META_MARKETING_PRICE_MXN.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                    <span className="text-sm text-slate-500 font-medium">MXN por mensaje de marketing en México</span>
-                  </p>
-                  <p className="text-sm text-slate-500 font-medium mt-1.5 flex-1">
-                    La tarifa la fija Meta y puede cambiar. Responder a tus clientes dentro de las 24 h no tiene costo.
-                  </p>
-                  <a
-                    href={META_PRICING_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50 transition"
-                  >
-                    Ver tarifas de Meta <ExternalLink size={14} />
-                  </a>
-                </div>
-              </div>
-
-              <WizardCheck className="mt-4" checked={metaBillingChecked} onChange={setMetaBillingChecked}>
-                Entiendo que la tarjeta la agrego en Meta solo para que Meta me cobre directamente los mensajes de marketing que envíe.
-                iAnswer no cobra estos mensajes ni ve mis datos de pago.
-              </WizardCheck>
+              <MetaBillingCards />
+              <MetaBillingCheck className="mt-4" checked={metaBillingChecked} onChange={setMetaBillingChecked} />
             </>
           )}
 
@@ -498,31 +449,5 @@ function WizardInput({
       </div>
       {error && <p id={`${id}-error`} className="text-xs font-semibold text-rose-600">{error}</p>}
     </div>
-  )
-}
-
-function WizardCheck({ checked, onChange, children, className = '' }: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <label
-      className={`flex items-start gap-3 p-5 rounded-2xl border-2 cursor-pointer transition-colors ${
-        checked ? 'border-(--ia-accent) bg-(--ia-accent)/5' : 'border-slate-200 hover:border-slate-300'
-      } ${className}`}
-    >
-      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="sr-only peer" />
-      <span
-        aria-hidden
-        className={`mt-0.5 h-5 w-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-(--ia-accent)/40 ${
-          checked ? 'bg-(--ia-accent) border-(--ia-accent) text-white' : 'border-slate-300 bg-white'
-        }`}
-      >
-        {checked && <Check size={14} strokeWidth={3} />}
-      </span>
-      <span className="text-sm text-slate-700 font-medium leading-relaxed">{children}</span>
-    </label>
   )
 }
