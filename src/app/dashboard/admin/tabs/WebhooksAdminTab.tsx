@@ -194,10 +194,7 @@ export default function WebhooksAdminTab() {
   return (
     <section className="animate-in fade-in slide-in-from-right-4 duration-300">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-          <Webhook className="text-purple-600" /> Desarrollador (n8n Webhooks)
-        </h2>
-        <p className="text-sm text-slate-500 mt-1">Configura las URLs de los 8 workflows. Sube el <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">.json</code> exportado de n8n como respaldo (se guarda en el bucket <strong>branding</strong>).</p>
+        <p className="text-sm text-slate-500">Configura las URLs de los 8 workflows. Sube el <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">.json</code> exportado de n8n como respaldo (se guarda en el bucket <strong>branding</strong>).</p>
       </div>
 
       <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">

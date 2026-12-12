@@ -100,18 +100,10 @@ export default function InvoicingAdminTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-2xl">
-          <Receipt size={20} className="text-blue-600" />
-        </div>
-        <div>
-          <h2 className="text-xl font-black text-slate-950">Facturación</h2>
-          <p className="text-sm text-slate-600 font-medium">
-            CFDIs emitidos por iAnswer. {process.env.NEXT_PUBLIC_PAC_PROVIDER || 'PAC no configurado'} ·
-            IVA acumulado: {formatCurrency(totalIVA)} · Subtotal: {formatCurrency(totalRevenue)}
-          </p>
-        </div>
-      </div>
+      <p className="text-sm text-slate-500 font-medium">
+        CFDIs emitidos por iAnswer. {process.env.NEXT_PUBLIC_PAC_PROVIDER || 'PAC no configurado'} ·
+        IVA acumulado: {formatCurrency(totalIVA)} · Subtotal: {formatCurrency(totalRevenue)}
+      </p>
 
       {!process.env.NEXT_PUBLIC_PAC_PROVIDER && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">

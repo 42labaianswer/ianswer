@@ -7,7 +7,7 @@ import { supabase } from '../../../../lib/supabase'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { 
-  Globe, Save, Plus, Trash2, Loader2, Type, LayoutTemplate, 
+  Save, Plus, Trash2, Loader2, Type, LayoutTemplate, 
   Image as ImageIcon, UploadCloud, GripVertical, ChevronDown, List, MonitorPlay, TextCursorInput,
   Bot, Calendar, CreditCard, Users, MessageSquare, BellRing, 
   Sparkles, Building2, Stethoscope, HeartPulse, Activity, 
@@ -164,12 +164,7 @@ export default function LandingAdminTab() {
   return (
     <section className="animate-in fade-in space-y-10 pb-20 font-sans">
       
-      <div className="mb-6 border-b border-slate-200 pb-6">
-        <h2 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-          <Globe className="text-teal-700" /> Landing Page Builder
-        </h2>
-        <p className="text-sm font-medium text-slate-500 mt-1">Personaliza el 100% de los textos, imágenes y estructura de tu landing pública.</p>
-      </div>
+      <p className="text-sm font-medium text-slate-500">Personaliza el 100% de los textos, imágenes y estructura de tu landing pública.</p>
 
       {/* TEXTOS GLOBALES DE LA PÁGINA */}
       <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col gap-6">

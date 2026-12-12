@@ -18,7 +18,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../../../lib/supabase'
 import toast from 'react-hot-toast'
 import {
-  Trash2, ShieldAlert, Loader2, CheckCircle2, Clock,
+  Trash2, Loader2, CheckCircle2, Clock,
   AlertCircle, FileText, RefreshCw, Filter, Eye, X
 } from 'lucide-react'
 import IAnswerLoader from '../../../../components/IAnswerLoader'
@@ -59,17 +59,9 @@ export default function AuditAdminTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-2xl">
-          <ShieldAlert size={20} className="text-rose-600" />
-        </div>
-        <div>
-          <h2 className="text-xl font-black text-slate-950">Privacidad y Auditoría</h2>
-          <p className="text-sm text-slate-600 font-medium">
-            Solicitudes de borrado de datos y registro auditable de acciones humanas. Cumplimiento LFPDPPP + Meta.
-          </p>
-        </div>
-      </div>
+      <p className="text-sm text-slate-500 font-medium">
+        Solicitudes de borrado de datos y registro auditable de acciones humanas. Cumplimiento LFPDPPP + Meta.
+      </p>
 
       <div className="flex gap-2 border-b border-slate-200">
         <TabButton active={tab === 'deletion'} onClick={() => setTab('deletion')} icon={Trash2}>

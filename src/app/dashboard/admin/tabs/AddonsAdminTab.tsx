@@ -189,17 +189,9 @@ export default function AddonsAdminTab() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 bg-slate-900 text-white rounded-xl flex items-center justify-center">
-            <PackageOpen size={18} />
-          </div>
-          <div>
-            <h2 className="text-xl font-black text-slate-900 tracking-tight">Addons</h2>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Extras vendibles. Cada addon activa features o añade capacidad.
-            </p>
-          </div>
-        </div>
+        <p className="text-sm text-slate-500 font-medium">
+          Extras vendibles. Cada addon activa features o añade capacidad.
+        </p>
         <button
           type="button"
           onClick={() => { setEditing({ ...EMPTY_ADDON }); setCreating(true) }}

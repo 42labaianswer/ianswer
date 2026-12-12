@@ -164,11 +164,8 @@ export default function HelpCenterAdminTab() {
 
   return (
     <section className="space-y-6 animate-in fade-in">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-          <BookOpen className="text-blue-600" /> Maker del Centro de Ayuda
-        </h2>
-        <p className="text-sm text-slate-500 mt-1">Crea artículos y tutoriales con formato enriquecido. Asigna íconos para tus colecciones.</p>
+      <div>
+        <p className="text-sm text-slate-500">Crea artículos y tutoriales con formato enriquecido. Asigna íconos para tus colecciones.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -5,7 +5,7 @@
 // ============================================================================
 // src/components/MainContainer.tsx
 // ----------------------------------------------------------------------------
-// Wrapper de <main>. Las rutas "full-width" (CRM, Mensajes) van pegadas sin
+// Wrapper de <main>. Las rutas "full-width" (CRM, Mensajes, Admin) van pegadas sin
 // padding ni container. El resto del dashboard usa todo el ancho con un padding
 // generoso, estilo respond.io.
 // ============================================================================
@@ -14,7 +14,8 @@ import { usePathname } from 'next/navigation'
 
 const FULL_WIDTH_NO_PADDING = [
   '/dashboard/crm',
-  '/dashboard/inbox'
+  '/dashboard/inbox',
+  '/dashboard/admin'
 ]
 
 export default function MainContainer({ children }: { children: React.ReactNode }) {

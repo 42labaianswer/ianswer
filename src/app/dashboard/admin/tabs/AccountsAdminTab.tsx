@@ -9,7 +9,7 @@
 
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { Users, Loader2, AlertTriangle, ArrowRight, Building2, X } from 'lucide-react'
+import { Loader2, AlertTriangle, ArrowRight, Building2, X } from 'lucide-react'
 import { useConfirm } from '../../../../hooks/useConfirm'
 import AccountsTable, { type AccountRow } from './AccountsTable'
 
@@ -103,17 +103,9 @@ export default function AccountsAdminTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3">
-        <div className="p-2.5 bg-indigo-50 border border-indigo-200 rounded-2xl">
-          <Users size={20} className="text-indigo-600" />
-        </div>
-        <div>
-          <h2 className="text-xl font-black text-slate-950">Cuentas</h2>
-          <p className="text-sm text-slate-600 font-medium">
-            Todas las cuentas de la plataforma. Elige una para ver su industria y cambiarla.
-          </p>
-        </div>
-      </div>
+      <p className="text-sm text-slate-500 font-medium">
+        Todas las cuentas de la plataforma. Elige una para ver su industria y cambiarla.
+      </p>
 
       {searching && (
         <div className="flex items-center gap-2 text-sm text-slate-500">
