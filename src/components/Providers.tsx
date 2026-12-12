@@ -24,7 +24,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <FBSDKLoader />
       {children}
       {/* Aquí configuramos globalmente el Toaster */}
+      {/* Por encima de cualquier modal (los wizards usan hasta 99999). */}
       <Toaster 
+        containerStyle={{ zIndex: 100000 }}
         position="bottom-right"
         toastOptions={{
           duration: 4000,

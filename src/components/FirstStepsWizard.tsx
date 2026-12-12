@@ -1,16 +1,22 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  ArrowLeft, ArrowRight, Loader2, User, Phone, Mail, MapPin, AlertTriangle, CheckCircle2, Info
+  ArrowLeft, ArrowRight, Loader2, User, Phone, Mail, MapPin, AlertTriangle, CheckCircle2, Info, AlertCircle,
+  CreditCard, ExternalLink, Receipt, Check
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { hasDashboardAccess } from '../lib/subscription'
 import ConnectWhatsAppButton from './whatsapp/ConnectWhatsAppButton'
 import AgendasTab from './AgendaTab'
+import { saveMetaBillingAccepted } from './whatsapp/MetaBillingConsent'
+import { META_BILLING_URL, META_MARKETING_PRICE_MXN, META_PRICING_URL } from '../lib/campaigns'
+import { contactErrors, type ContactData, type ContactField } from '../lib/firstStepsValidation'
+import { useCampaignsLocked } from '../hooks/useCampaignAccess'
 
 // ============================================================================
 // FirstStepsWizard — primeros pasos después de iniciar la prueba
@@ -19,16 +25,19 @@ import AgendasTab from './AgendaTab'
 // prueba activa. Pide lo mismo que /dashboard/settings y Conectividad:
 //   1. Contacto y dirección (companies)
 //   2. WhatsApp (Embedded Signup, el mismo botón de Conectividad)
-//   3. Google Calendar (AgendasTab)
-// Cada paso se puede omitir. Al terminar o al cerrarlo se llena
+//   3. Tarjeta en Meta, solo en planes con Campañas: Meta cobra los mensajes
+//      de marketing a la cuenta de WhatsApp del cliente. La tarjeta se agrega
+//      en Meta; aquí el cliente confirma que lo entendió.
+//   4. Google Calendar (AgendasTab)
+// Continuar se activa cuando el paso está completo; el de Google Calendar es
+// opcional. "Salir" cierra el wizard en cualquier paso. Al terminar o al salir se llena
 // companies.first_steps_completed_at (database/add_first_steps.sql) y no
 // vuelve a salir. El paso actual se recuerda en el navegador para retomarlo si
 // se recarga la página.
 // ============================================================================
 
-type Step = 1 | 2 | 3
-const STEPS: Step[] = [1, 2, 3]
-const LAST_STEP: Step = 3
+type Step = 'contact' | 'whatsapp' | 'meta_billing' | 'calendar'
+const ALL_STEPS: Step[] = ['contact', 'whatsapp', 'meta_billing', 'calendar']
 
 type CompanyRow = {
   id: string
@@ -45,14 +54,18 @@ type CompanyRow = {
   waba_display_phone: string | null
 }
 
+// Coexistencia: conectar un número que ya usa la app de WhatsApp Business sin
+// dejar de usarla en el celular (igual que en Conectividad).
+const COEXISTENCIA_ACTIVA = process.env.NEXT_PUBLIC_WA_COEXISTENCE === 'true'
+
 const stepKey = (companyId: string) => `first-steps-step:${companyId}`
 
-function readStoredStep(companyId: string): Step {
+function readStoredStep(companyId: string, steps: Step[]): Step {
   try {
-    const n = Number(localStorage.getItem(stepKey(companyId)))
-    return (STEPS as number[]).includes(n) ? (n as Step) : 1
+    const v = localStorage.getItem(stepKey(companyId)) as Step | null
+    return v && steps.includes(v) ? v : steps[0]
   } catch {
-    return 1
+    return steps[0]
   }
 }
 
@@ -60,7 +73,7 @@ function storeStep(companyId: string, step: Step | null) {
   try {
     if (step === null) localStorage.removeItem(stepKey(companyId))
     else localStorage.setItem(stepKey(companyId), String(step))
-  } catch { /* sin almacenamiento: se empieza en el paso 1 */ }
+  } catch { /* sin almacenamiento: se empieza en el primer paso */ }
 }
 
 export default function FirstStepsWizard() {
@@ -99,12 +112,37 @@ export default function FirstStepsWizard() {
 
 function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: () => void }) {
   const queryClient = useQueryClient()
-  const [step, setStep] = useState<Step>(() => readStoredStep(company.id))
-  const [contact, setContact] = useState({
+  const campaignsLocked = useCampaignsLocked()
+  const steps = ALL_STEPS.filter(s => s !== 'meta_billing' || !campaignsLocked)
+  const [storedStep, setStep] = useState<Step>(() => readStoredStep(company.id, steps))
+  const step = steps.includes(storedStep) ? storedStep : steps[0]
+  const stepIndex = Math.max(0, steps.indexOf(step))
+  const isLast = stepIndex === steps.length - 1
+  const nextStep = steps[stepIndex + 1]
+  const [metaBillingChecked, setMetaBillingChecked] = useState(false)
+  const [whatsappWarningRead, setWhatsappWarningRead] = useState(false)
+  const [contact, setContact] = useState<ContactData>({
     doctor_name: company.doctor_name || '',
     contact_phone: company.contact_phone || '',
     contact_email: company.contact_email || '',
     address: company.address || ''
+  })
+  // Un campo muestra si está bien o mal hasta que se sale de él (o ya traía dato).
+  const [touched, setTouched] = useState<Record<ContactField, boolean>>({
+    doctor_name: !!company.doctor_name,
+    contact_phone: !!company.contact_phone,
+    contact_email: !!company.contact_email,
+    address: !!company.address,
+  })
+  const errors = contactErrors(contact)
+  const contactValid = Object.values(errors).every(e => e === null)
+  const touch = (f: ContactField) => setTouched(t => (t[f] ? t : { ...t, [f]: true }))
+  const fieldProps = (f: ContactField) => ({
+    value: contact[f],
+    onChange: (v: string) => setContact(c => ({ ...c, [f]: v })),
+    onBlur: () => touch(f),
+    error: touched[f] ? errors[f] : null,
+    valid: touched[f] && errors[f] === null,
   })
   const [isSaving, setIsSaving] = useState(false)
   const companyId = company.id
@@ -157,24 +195,39 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
     return true
   }
 
-  const handleContinue = async () => {
-    if (step === 1 && !(await saveContact())) return
-    if (step === LAST_STEP) return finish()
-    goTo((step + 1) as Step)
+  const saveMetaBilling = async () => {
+    setIsSaving(true)
+    try {
+      await saveMetaBillingAccepted()
+      return true
+    } catch (e) {
+      toast.error((e as Error).message)
+      return false
+    } finally {
+      setIsSaving(false)
+    }
   }
 
-  const handleSkip = () => {
-    if (step === LAST_STEP) return finish()
-    goTo((step + 1) as Step)
+  const stepComplete =
+    step === 'contact' ? contactValid :
+    step === 'whatsapp' ? !!company.business_phone_id :
+    step === 'meta_billing' ? metaBillingChecked :
+    true
+
+  const handleContinue = async () => {
+    if (!stepComplete) return
+    if (step === 'contact' && !(await saveContact())) return
+    if (step === 'meta_billing' && !(await saveMetaBilling())) return
+    if (isLast) return finish()
+    goTo(nextStep)
   }
 
   const handleWhatsAppConnected = async () => {
     toast.success('WhatsApp conectado')
     await queryClient.invalidateQueries({ queryKey: ['first-steps-company'] })
-    goTo(3)
+    goTo(nextStep)
   }
 
-  const inputClass = 'w-full px-4 py-3 bg-white border-2 border-slate-200 rounded-xl outline-none focus:border-slate-900 text-sm font-medium text-slate-900'
 
   return createPortal(
     <div
@@ -191,7 +244,7 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
             </div>
             <div className="flex items-center gap-3">
               <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full whitespace-nowrap">
-                Paso {step} de {STEPS.length}
+                Paso {stepIndex + 1} de {steps.length}
               </span>
               <button
                 type="button"
@@ -204,42 +257,30 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
             </div>
           </div>
           <div className="flex gap-2">
-            {STEPS.map(n => (
-              <div key={n} className={`flex-1 h-1.5 rounded-full transition-all duration-500 ${n <= step ? 'bg-slate-900' : 'bg-slate-200'}`} />
+            {steps.map((n, i) => (
+              <div key={n} className={`flex-1 h-1.5 rounded-full transition-all duration-500 ${i <= stepIndex ? 'bg-slate-900' : 'bg-slate-200'}`} />
             ))}
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-8 py-8">
 
-          {step === 1 && (
+          {step === 'contact' && (
             <>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">¿Cómo te contactan tus clientes?</h2>
               <p className="text-sm text-slate-500 font-medium mb-8">
                 Tu asistente usa estos datos cuando un cliente pregunta por teléfono, correo o dirección. Puedes cambiarlos después en Configuración.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl">
-                <label className="space-y-2">
-                  <span className="text-sm font-bold text-slate-700 flex items-center gap-2"><User size={14} className="text-slate-400" /> Contacto principal</span>
-                  <input type="text" value={contact.doctor_name} onChange={e => setContact({ ...contact, doctor_name: e.target.value })} placeholder="Nombre de la persona responsable" className={inputClass} />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-bold text-slate-700 flex items-center gap-2"><Phone size={14} className="text-slate-400" /> Teléfono público</span>
-                  <input type="tel" value={contact.contact_phone} onChange={e => setContact({ ...contact, contact_phone: e.target.value })} placeholder="Ej. +52 999 123 4567" className={inputClass} />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-bold text-slate-700 flex items-center gap-2"><Mail size={14} className="text-slate-400" /> Correo de contacto</span>
-                  <input type="email" value={contact.contact_email} onChange={e => setContact({ ...contact, contact_email: e.target.value })} placeholder="contacto@tunegocio.com" className={inputClass} />
-                </label>
-                <label className="space-y-2">
-                  <span className="text-sm font-bold text-slate-700 flex items-center gap-2"><MapPin size={14} className="text-slate-400" /> Dirección principal</span>
-                  <input type="text" value={contact.address} onChange={e => setContact({ ...contact, address: e.target.value })} placeholder="Calle, número, colonia y ciudad" className={inputClass} />
-                </label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4 max-w-3xl">
+                <WizardInput icon={User} label="Contacto principal" placeholder="Nombre de la persona responsable" autoComplete="name" {...fieldProps('doctor_name')} />
+                <WizardInput icon={Phone} label="Teléfono público" type="tel" placeholder="Ej. +52 999 123 4567" autoComplete="tel" {...fieldProps('contact_phone')} />
+                <WizardInput icon={Mail} label="Correo de contacto" type="email" placeholder="contacto@tunegocio.com" autoComplete="email" {...fieldProps('contact_email')} />
+                <WizardInput icon={MapPin} label="Dirección principal" placeholder="Calle, número, colonia y ciudad" autoComplete="street-address" {...fieldProps('address')} />
               </div>
             </>
           )}
 
-          {step === 2 && (
+          {step === 'whatsapp' && (
             <>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">Conecta tu WhatsApp</h2>
               <p className="text-sm text-slate-500 font-medium mb-6">
@@ -254,25 +295,122 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
                   </div>
                 </div>
               ) : (
-                <div className="max-w-xl space-y-5">
-                  <div className="flex gap-3 p-4 rounded-2xl border border-amber-200 bg-amber-50">
+                <div className="space-y-4">
+                  <div className="flex gap-3 p-5 rounded-2xl border border-amber-200 bg-amber-50">
                     <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
                     <div className="text-sm text-amber-900 font-medium space-y-1">
                       <p className="font-bold">Antes de conectar, lee esto</p>
-                      <p>Si el número ya tiene WhatsApp en un celular, hay que eliminar esa cuenta (WhatsApp → Ajustes → Cuenta → Eliminar cuenta) y se pierden sus chats y grupos. Exporta antes los chats importantes, o usa un número nuevo solo para el negocio.</p>
+                      {COEXISTENCIA_ACTIVA ? (
+                        <>
+                          <p>Si tu número está en la app de <b>WhatsApp Business</b>, usa &quot;Conservar mi WhatsApp Business&quot;: sigues contestando desde tu celular y no pierdes tus chats.</p>
+                          <p>Si está en WhatsApp normal (el personal), primero pásalo a WhatsApp Business o usa un número nuevo solo para el negocio.</p>
+                        </>
+                      ) : (
+                        <p>Si el número ya tiene WhatsApp en un celular, hay que eliminar esa cuenta (WhatsApp → Ajustes → Cuenta → Eliminar cuenta) y se pierden sus chats y grupos. Exporta antes los chats importantes, o usa un número nuevo solo para el negocio.</p>
+                      )}
                     </div>
                   </div>
-                  <ConnectWhatsAppButton
-                    variant="primary"
-                    onSuccess={handleWhatsAppConnected}
-                    onError={(msg) => toast.error(msg)}
-                  />
+
+                  <WizardCheck checked={whatsappWarningRead} onChange={setWhatsappWarningRead}>
+                    Leí el aviso y entiendo cómo conectar mi número.
+                  </WizardCheck>
+
+                  <div className={`pt-2 grid grid-cols-1 gap-3 ${COEXISTENCIA_ACTIVA ? 'md:grid-cols-2' : ''}`}>
+                    <ConnectWhatsAppButton
+                      variant="primary"
+                      className="[&>button]:w-full! [&>button]:h-full! [&>button]:whitespace-nowrap [&>button]:px-4! [&_svg]:shrink-0"
+                      disabled={!whatsappWarningRead}
+                      onSuccess={handleWhatsAppConnected}
+                      onError={(msg) => toast.error(msg)}
+                    />
+                    {COEXISTENCIA_ACTIVA && (
+                      <ConnectWhatsAppButton
+                        variant="secondary"
+                        coexistence
+                        className="[&>button]:w-full! [&>button]:h-full! [&>button]:whitespace-nowrap [&>button]:px-4! [&_svg]:shrink-0"
+                        disabled={!whatsappWarningRead}
+                        label="Conservar mi WhatsApp Business"
+                        onSuccess={handleWhatsAppConnected}
+                        onError={(msg) => toast.error(msg)}
+                      />
+                    )}
+                  </div>
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => goTo(nextStep)}
+                      className="px-6 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                    >
+                      Por ahora no
+                    </button>
+                  </div>
                 </div>
               )}
             </>
           )}
 
-          {step === 3 && (
+          {step === 'meta_billing' && (
+            <>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">Tarjeta para tus campañas</h2>
+              <p className="text-sm text-slate-500 font-medium mb-8 max-w-3xl">
+                Meta cobra cada mensaje de marketing (campañas y mensajes a clientes que no te han escrito en 24 h) directamente
+                a tu cuenta de WhatsApp Business. Por eso la tarjeta se agrega en Meta, no en iAnswer.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-2xl border-2 border-slate-100 p-6 flex flex-col">
+                  <span className="h-11 w-11 rounded-xl bg-(--ia-accent)/10 text-(--ia-accent) flex items-center justify-center mb-4">
+                    <CreditCard size={20} />
+                  </span>
+                  <p className="text-[10px] font-bold text-(--ia-accent) uppercase tracking-widest">Paso 1</p>
+                  <p className="font-black text-slate-900 mt-1">Agrega tu tarjeta en Meta</p>
+                  <p className="text-sm text-slate-500 font-medium mt-1.5 flex-1">
+                    En Facturación de Meta elige tu cuenta de WhatsApp Business, configura país y moneda, y agrega una tarjeta.
+                  </p>
+                  <a
+                    href={META_BILLING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-transparent bg-(--ia-accent) text-white text-sm font-bold hover:brightness-110 transition"
+                  >
+                    Abrir Facturación de Meta <ExternalLink size={14} />
+                  </a>
+                </div>
+
+                <div className="rounded-2xl border-2 border-slate-100 p-6 flex flex-col">
+                  <span className="h-11 w-11 rounded-xl bg-(--ia-accent)/10 text-(--ia-accent) flex items-center justify-center mb-4">
+                    <Receipt size={20} />
+                  </span>
+                  <p className="text-[10px] font-bold text-(--ia-accent) uppercase tracking-widest">Paso 2</p>
+                  <p className="font-black text-slate-900 mt-1">Revisa cuánto cuesta</p>
+                  <p className="mt-2 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-black text-slate-900 tracking-tight">
+                      {META_MARKETING_PRICE_MXN.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                    <span className="text-sm text-slate-500 font-medium">MXN por mensaje de marketing en México</span>
+                  </p>
+                  <p className="text-sm text-slate-500 font-medium mt-1.5 flex-1">
+                    La tarifa la fija Meta y puede cambiar. Responder a tus clientes dentro de las 24 h no tiene costo.
+                  </p>
+                  <a
+                    href={META_PRICING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50 transition"
+                  >
+                    Ver tarifas de Meta <ExternalLink size={14} />
+                  </a>
+                </div>
+              </div>
+
+              <WizardCheck className="mt-4" checked={metaBillingChecked} onChange={setMetaBillingChecked}>
+                Entiendo que la tarjeta la agrego en Meta solo para que Meta me cobre directamente los mensajes de marketing que envíe.
+                iAnswer no cobra estos mensajes ni ve mis datos de pago.
+              </WizardCheck>
+            </>
+          )}
+
+          {step === 'calendar' && (
             <>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">Agenda con Google Calendar</h2>
               <p className="text-sm text-slate-500 font-medium mb-6">Opcional: para que tu asistente agende citas directo en tu calendario.</p>
@@ -284,8 +422,8 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
         <div className="px-8 py-5 border-t border-slate-100 flex items-center justify-between bg-slate-50">
           <button
             type="button"
-            onClick={() => goTo((step - 1) as Step)}
-            disabled={step === 1 || isSaving}
+            onClick={() => goTo(steps[stepIndex - 1])}
+            disabled={stepIndex === 0 || isSaving}
             className="px-4 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
           >
             <ArrowLeft size={16} /> Anterior
@@ -293,26 +431,98 @@ function FirstStepsDialog({ company, onDone }: { company: CompanyRow, onDone: ()
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={handleSkip}
-              disabled={isSaving}
-              className="px-4 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-900 disabled:opacity-40"
-            >
-              Saltar este paso
-            </button>
-            <button
-              type="button"
               onClick={handleContinue}
-              disabled={isSaving}
+              disabled={isSaving || !stepComplete}
+              title={!stepComplete ? STEP_PENDING[step] : undefined}
               className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl flex items-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSaving ? <Loader2 size={16} className="animate-spin" /> : null}
-              {step === LAST_STEP ? 'Terminar' : 'Continuar'}
-              {!isSaving && step !== LAST_STEP && <ArrowRight size={16} />}
+              {isLast ? 'Terminar' : 'Continuar'}
+              {!isSaving && !isLast && <ArrowRight size={16} />}
             </button>
           </div>
         </div>
       </div>
     </div>,
     document.body
+  )
+}
+
+const STEP_PENDING: Record<Step, string> = {
+  contact: 'Completa tus datos de contacto para continuar.',
+  whatsapp: 'Conecta tu WhatsApp para continuar.',
+  meta_billing: 'Marca la casilla para continuar.',
+  calendar: '',
+}
+
+function WizardInput({
+  icon: Icon, label, value, onChange, onBlur, error, valid, type = 'text', placeholder, autoComplete,
+}: {
+  icon: LucideIcon
+  label: string
+  value: string
+  onChange: (v: string) => void
+  onBlur: () => void
+  error: string | null
+  valid: boolean
+  type?: string
+  placeholder?: string
+  autoComplete?: string
+}) {
+  const id = `first-steps-${label.toLowerCase().replace(/\s+/g, '-')}`
+  const border = error
+    ? 'border-rose-400 focus:border-rose-500'
+    : valid
+      ? 'border-(--ia-accent)'
+      : 'border-slate-200 focus:border-(--ia-accent)'
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="text-sm font-bold text-slate-700 flex items-center gap-2">
+        <Icon size={14} className={error ? 'text-rose-500' : valid ? 'text-(--ia-accent)' : 'text-slate-400'} /> {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={type}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          onBlur={onBlur}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`w-full pl-4 pr-10 py-3 bg-white border-2 rounded-xl outline-none text-sm font-medium text-slate-900 transition-colors ${border}`}
+        />
+        {valid && <CheckCircle2 size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-(--ia-accent)" />}
+        {error && <AlertCircle size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-rose-500" />}
+      </div>
+      {error && <p id={`${id}-error`} className="text-xs font-semibold text-rose-600">{error}</p>}
+    </div>
+  )
+}
+
+function WizardCheck({ checked, onChange, children, className = '' }: {
+  checked: boolean
+  onChange: (v: boolean) => void
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <label
+      className={`flex items-start gap-3 p-5 rounded-2xl border-2 cursor-pointer transition-colors ${
+        checked ? 'border-(--ia-accent) bg-(--ia-accent)/5' : 'border-slate-200 hover:border-slate-300'
+      } ${className}`}
+    >
+      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="sr-only peer" />
+      <span
+        aria-hidden
+        className={`mt-0.5 h-5 w-5 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-(--ia-accent)/40 ${
+          checked ? 'bg-(--ia-accent) border-(--ia-accent) text-white' : 'border-slate-300 bg-white'
+        }`}
+      >
+        {checked && <Check size={14} strokeWidth={3} />}
+      </span>
+      <span className="text-sm text-slate-700 font-medium leading-relaxed">{children}</span>
+    </label>
   )
 }
